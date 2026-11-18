@@ -1,0 +1,1611 @@
+<title>Protected Data Environment</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+
+:root{
+  --bg:#FBF8FC; --panel:#FFFFFF; --panel-2:#F6F1F9; --border:#EDE3F0;
+  --text:#5B5570; --text-soft:#7C7690; --muted:#ACA5BC;
+
+  --teal:#8FD8CB; --teal-bg:#E6F7F2; --teal-text:#4E9C8C; --teal-border:#D3F0E8;
+  --amber:#F5D08A; --amber-bg:#FDF3DF; --amber-text:#B98B3E; --amber-border:#F8E7BE;
+  --red:#F0A8B8; --red-text:#C97A8E;
+  --blue:#A9BAEE; --blue-text:#7288D6;
+
+  --sans:'Nunito',system-ui,sans-serif; --serif:'Nunito',system-ui,sans-serif; --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;}
+body{
+  background:
+    radial-gradient(900px 480px at 6% -12%, rgba(143,216,203,.20), transparent 60%),
+    radial-gradient(800px 480px at 100% -8%, rgba(169,186,238,.20), transparent 58%),
+    var(--bg);
+  color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased;min-height:100vh;
+}
+body::before{content:'';position:fixed;top:0;left:0;right:0;height:3px;z-index:100;
+  background:linear-gradient(90deg,var(--teal),var(--blue),var(--amber));}
+#app{min-height:100vh;display:flex;flex-direction:column;}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 20px;
+  border-bottom:1px solid var(--border);background:var(--panel);box-shadow:0 1px 2px rgba(58,53,80,.05);}
+.brand{display:flex;align-items:center;gap:12px;min-width:0;}
+.brand-mark{font-family:var(--mono);font-size:15px;font-weight:700;letter-spacing:1px;color:#fff;
+  background:linear-gradient(135deg,var(--teal),var(--teal-text));padding:6px 9px;border-radius:8px;flex:none;
+  box-shadow:0 2px 8px rgba(78,156,140,.28);}
+.brand-title{font-size:17px;font-weight:700;color:var(--text);}
+.brand-sub{font-size:14px;color:var(--muted);}
+.pid-tag{font-family:var(--mono);font-size:14px;color:var(--muted);border:1px solid var(--border);
+  background:var(--panel-2);border-radius:8px;padding:5px 10px;}
+
+.center-wrap{flex:1;display:flex;align-items:flex-start;justify-content:center;padding:36px 16px;}
+.card{width:460px;max-width:100%;background:var(--panel);border:1px solid var(--border);border-radius:20px;
+  padding:28px 28px 24px;box-shadow:0 1px 2px rgba(58,53,80,.04),0 18px 40px rgba(58,53,80,.08);}
+.card h1{font-family:var(--serif);font-weight:800;font-size:25px;margin:0 0 8px;color:var(--text);}
+.card p.lead{font-size:15.5px;color:var(--text-soft);line-height:1.6;margin:0 0 20px;}
+
+/* bank-style login screen — pastel luxury, no icons */
+.bank-shell{--lux-teal:#8FD8CB;--lux-gold:#C9A96A;--lux-blue:#A9BAEE;--lux-blush:#E9B8C6;
+  flex:1;display:grid;grid-template-columns:1fr 1fr;min-height:100%;}
+.bank-visual{position:relative;overflow:hidden;background:
+    radial-gradient(620px 380px at 8% -6%, rgba(197,168,120,.22), transparent 60%),
+    radial-gradient(560px 360px at 96% 10%, rgba(143,216,203,.20), transparent 58%),
+    radial-gradient(640px 420px at 60% 110%, rgba(169,186,238,.20), transparent 60%),
+    radial-gradient(420px 300px at 15% 90%, rgba(233,184,198,.16), transparent 62%),
+    var(--panel-2);
+  color:var(--text);padding:60px 56px;display:flex;flex-direction:column;justify-content:center;
+  border-right:1px solid var(--border);}
+.bank-visual::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Ctext x='20' y='95' font-family='Georgia,serif' font-size='72' fill='%23000000' fill-opacity='0.028' transform='rotate(-18 70 70)'%3EV%3C/text%3E%3C/svg%3E");
+  background-repeat:repeat;}
+.bank-crest{margin-bottom:44px;position:relative;}
+.bank-crest-name{font-family:var(--serif);font-weight:700;font-size:22px;letter-spacing:3px;
+  background:linear-gradient(90deg,var(--text) 30%,var(--lux-gold));-webkit-background-clip:text;
+  background-clip:text;color:transparent;text-transform:uppercase;}
+.bank-crest-line{width:56px;height:2px;background:linear-gradient(90deg,var(--lux-teal),var(--lux-gold),var(--lux-blush));
+  margin:14px 0 10px;border-radius:2px;}
+.bank-crest-sub{font-size:10.5px;color:var(--muted);letter-spacing:2.5px;text-transform:uppercase;}
+.bank-visual h2{font-family:var(--serif);font-size:27px;line-height:1.5;font-weight:700;margin:0 0 18px;
+  max-width:420px;color:var(--text);position:relative;}
+.bank-visual p.bank-desc{font-size:14.5px;line-height:1.85;color:var(--text-soft);max-width:390px;margin:0 0 34px;
+  position:relative;}
+.bank-feature-list{list-style:none;margin:0 0 36px;padding:0;display:flex;flex-direction:column;gap:16px;position:relative;}
+.bank-feature-list li{font-size:12.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--text-soft);
+  padding-left:16px;border-left:2px solid var(--lux-teal);}
+.bank-feature-list li:nth-child(2){border-left-color:var(--lux-gold);}
+.bank-feature-list li:nth-child(3){border-left-color:var(--lux-blush);}
+.bank-visual-footer{margin-top:auto;padding-top:24px;border-top:1px solid var(--border);
+  font-size:11px;color:var(--muted);line-height:1.7;letter-spacing:.2px;position:relative;}
+
+.bank-form-side{position:relative;overflow:hidden;background:var(--bg);display:flex;align-items:center;
+  justify-content:center;padding:36px 24px;}
+.bank-form-side::before{content:'';position:absolute;top:-30px;right:-30px;width:220px;height:220px;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Ctext x='30' y='150' font-family='Georgia,serif' font-size='150' fill='%23C9A96A' fill-opacity='0.07' transform='rotate(-18 110 110)'%3EV%3C/text%3E%3C/svg%3E");
+  background-repeat:no-repeat;}
+.bank-form-card{width:100%;max-width:380px;position:relative;}
+.bank-form-card .bank-crest-line{margin:0 0 20px;}
+.bank-form-card h1{font-family:var(--serif);font-weight:700;font-size:23px;margin:0 0 8px;letter-spacing:.3px;color:var(--text);}
+.bank-form-card .lead{margin:0 0 26px;}
+.bank-field{margin-bottom:18px;}
+.bank-field label{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:7px;
+  letter-spacing:1.4px;text-transform:uppercase;}
+.bank-input-wrap input,.bank-input-wrap select{
+  width:100%;background:transparent;border:none;border-bottom:1px solid var(--border);border-radius:0;
+  color:var(--text);font-family:var(--sans);font-size:15.5px;padding:9px 2px;
+  transition:border-color .15s, box-shadow .15s;}
+.bank-input-wrap input:focus,.bank-input-wrap select:focus{
+  outline:none;border-bottom-color:var(--lux-gold,#C9A96A);
+  box-shadow:0 1px 0 0 var(--lux-gold,#C9A96A);}
+.bank-btn{width:100%;font-family:var(--sans);font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;
+  padding:14px 18px;border-radius:2px;border:1px solid var(--text);cursor:pointer;color:var(--text);
+  background:transparent;transition:background .25s ease, color .15s ease, border-color .15s ease;margin-top:8px;}
+.bank-btn:hover{color:#fff;border-color:transparent;
+  background:linear-gradient(100deg,#4E9C8C,#B98B3E 55%,#C97A8E);}
+.bank-trust-row{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:26px;
+  padding-top:18px;border-top:1px solid var(--border);}
+.bank-trust-item{font-size:10px;color:var(--muted);letter-spacing:1.6px;text-transform:uppercase;
+  display:flex;align-items:center;gap:6px;}
+.bank-trust-item::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--lux-teal,#8FD8CB);}
+.bank-trust-item:nth-child(2)::before{background:var(--lux-gold,#C9A96A);}
+.bank-trust-item:nth-child(3)::before{background:var(--lux-blush,#E9B8C6);}
+.bank-admin-link{display:block;text-align:center;margin-top:18px;font-size:12.5px;color:var(--muted);
+  cursor:pointer;text-decoration:underline;letter-spacing:.3px;}
+@media (max-width:820px){
+  .bank-shell{grid-template-columns:1fr;}
+  .bank-visual{padding:40px 28px;border-right:none;border-bottom:1px solid var(--border);}
+  .bank-visual h2{font-size:22px;}
+}
+.field{margin-bottom:14px;}
+.field label{display:block;font-size:14.5px;color:var(--muted);margin-bottom:6px;font-weight:600;}
+.field input,.field select,.field textarea{
+  width:100%;background:var(--panel-2);border:1px solid var(--border);border-radius:12px;
+  color:var(--text);font-family:var(--sans);font-size:15.5px;padding:9px 12px;transition:border-color .15s, box-shadow .15s;
+}
+.field input:focus,.field select:focus,.field textarea:focus{
+  outline:none;border-color:var(--teal-text);box-shadow:0 0 0 3px rgba(15,122,102,.15);background:#fff;
+}
+.field textarea{resize:vertical;min-height:70px;font-family:var(--sans);}
+.btn{font-family:var(--sans);font-size:15.5px;font-weight:700;padding:10px 18px;border-radius:12px;
+  border:1px solid var(--border);background:var(--panel-2);color:var(--text);cursor:pointer;transition:all .15s ease;}
+.btn:hover{border-color:#D9D0EF;background:#EDE7F9;}
+.btn:disabled{opacity:.42;cursor:not-allowed;}
+.btn.primary{background:var(--teal-bg);color:var(--teal-text);border-color:var(--teal-border);box-shadow:0 2px 10px rgba(15,122,102,.15);}
+.btn.primary:hover{filter:brightness(.97);}
+.btn.amber{background:var(--amber-bg);color:var(--amber-text);border-color:var(--amber-border);box-shadow:0 2px 10px rgba(138,90,11,.14);}
+.btn.block{width:100%;}
+.error-text{font-size:14.5px;color:var(--red-text);margin:-6px 0 14px;}
+.info-text{font-size:14.5px;color:var(--muted);margin:-6px 0 14px;}
+.admin-link{display:block;text-align:center;margin-top:16px;font-size:14px;color:var(--muted);cursor:pointer;text-decoration:underline;}
+
+/* task screen */
+.task-layout{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;padding:20px 24px;}
+.task-main{overflow-y:auto;}
+.task-side{overflow-y:auto;}
+.scenario{border:1px solid var(--border);border-radius:16px;padding:14px 16px;margin-bottom:18px;
+  background:var(--panel);box-shadow:0 1px 2px rgba(58,53,80,.04);}
+.scenario h2{font-size:16px;font-weight:700;margin:0 0 8px;color:var(--text);}
+.scenario p{font-size:15px;line-height:1.65;color:var(--text-soft);margin:0;}
+.banner-audit{
+  border:1px solid var(--amber-border);border-left:3px solid var(--amber);background:var(--amber-bg);
+  color:var(--amber-text);font-size:14.5px;padding:10px 14px;border-radius:12px;margin-bottom:18px;line-height:1.55;
+}
+.banner-preview{
+  border:1px solid var(--blue);border-left:3px solid var(--blue);background:#EEF1FC;
+  color:var(--blue-text);font-size:14.5px;padding:10px 14px;border-radius:12px;margin-bottom:18px;line-height:1.55;
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+}
+.banner-preview .btn{flex:none;}
+.preview-group-actions{display:flex;gap:10px;margin-bottom:24px;flex-wrap:wrap;}
+.file-tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap;}
+.file-tab{font-family:var(--mono);font-size:13.5px;padding:7px 11px;border-radius:10px;border:1px solid var(--border);
+  background:var(--panel);color:var(--muted);cursor:pointer;transition:all .15s ease;}
+.file-tab.active{background:var(--teal-bg);color:var(--teal-text);border-color:var(--teal-border);font-weight:700;}
+.doc-card{border:1px solid var(--border);border-radius:16px;padding:16px 18px;background:var(--panel);
+  box-shadow:0 1px 2px rgba(58,53,80,.04);}
+.doc-card h3{font-family:var(--serif);font-weight:700;font-size:18px;margin:0 0 4px;color:var(--text);}
+.doc-sub{font-size:13px;color:var(--red-text);font-family:var(--mono);margin-bottom:12px;}
+.doc-table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:14px;margin-bottom:6px;}
+.doc-table th,.doc-table td{border:1px solid var(--border);padding:6px 9px;text-align:left;}
+.doc-table th{color:var(--muted);font-weight:600;background:var(--panel-2);}
+.action-row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;}
+.watermark-note{margin-top:10px;font-family:var(--mono);font-size:12.5px;color:var(--amber-text);
+  border:1px dashed var(--amber);background:var(--amber-bg);padding:6px 9px;border-radius:8px;display:inline-block;}
+
+.synth-box{margin-top:20px;border-top:1px solid var(--border);padding-top:18px;}
+.synth-box h2{font-size:16px;font-weight:700;margin:0 0 8px;color:var(--text);}
+.synth-box p.q{font-size:15px;color:var(--text-soft);margin:0 0 10px;}
+
+.timer-box{border:1px solid var(--border);border-radius:16px;padding:14px;background:var(--panel);
+  text-align:center;margin-bottom:12px;box-shadow:0 1px 2px rgba(58,53,80,.04);}
+.timer-label{font-size:13px;color:var(--muted);margin-bottom:6px;}
+.timer-num{font-family:var(--mono);font-size:28px;font-weight:700;color:var(--blue-text);letter-spacing:1px;}
+.reward-note{font-size:14px;color:var(--amber-text);background:var(--amber-bg);border:1px solid var(--amber-border);
+  border-radius:12px;padding:9px 11px;margin-bottom:14px;line-height:1.5;}
+
+.score-box{border:1px solid var(--border);border-radius:16px;padding:14px;background:var(--panel);
+  margin-bottom:12px;box-shadow:0 1px 2px rgba(58,53,80,.04);}
+.score-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.score-label{font-size:13px;color:var(--muted);}
+.score-num{font-family:var(--mono);font-size:26px;font-weight:800;color:var(--amber-text);letter-spacing:.5px;
+  transition:transform .18s ease;}
+.score-num.bump{transform:scale(1.18);}
+.quest-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;}
+.quest-item{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-soft);
+  padding:7px 9px;border-radius:10px;background:var(--panel-2);border:1px solid var(--border);}
+.quest-item.done{color:var(--teal-text);background:var(--teal-bg);border-color:var(--teal-border);
+  text-decoration:line-through;text-decoration-color:var(--teal-border);}
+.quest-check{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--muted);
+  display:flex;align-items:center;justify-content:center;font-size:11px;}
+.quest-item.done .quest-check{border-color:var(--teal-text);background:var(--teal-text);color:#fff;}
+.quest-pts{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--amber-text);flex:none;}
+.side-quest-tag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.4px;color:var(--red-text);
+  background:#FDECF1;border:1px solid var(--red);border-radius:8px;padding:2px 7px;margin-bottom:6px;}
+
+.point-pop{position:fixed;z-index:90;font-family:var(--mono);font-weight:800;font-size:20px;color:var(--amber-text);
+  text-shadow:0 2px 8px rgba(185,139,62,.3);pointer-events:none;animation:popUp 1.1s ease-out forwards;}
+@keyframes popUp{0%{opacity:0;transform:translate(-50%,0) scale(.8);}15%{opacity:1;transform:translate(-50%,-14px) scale(1.08);}
+  100%{opacity:0;transform:translate(-50%,-56px) scale(1);}}
+
+.chat-bubble{
+  position:fixed;left:18px;bottom:18px;width:360px;max-width:90vw;
+  background:var(--panel);border:1px solid var(--border);border-radius:18px;
+  padding:18px 19px;box-shadow:0 16px 40px rgba(58,53,80,.18);z-index:55;
+  animation:chatIn .25s ease-out;
+}
+@keyframes chatIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+.chat-head{font-size:16.5px;font-weight:700;margin-bottom:8px;color:var(--text);}
+.chat-msg{font-size:16.5px;line-height:1.6;color:var(--text-soft);margin-bottom:14px;}
+.chat-actions{display:flex;justify-content:flex-end;gap:8px;}
+
+.compose-modal{width:440px;}
+.compose-attach{margin:6px 0 4px;}
+.attach-ok{font-family:var(--mono);font-size:14px;color:var(--teal-text);border:1px solid var(--teal-border);background:var(--teal-bg);
+  border-radius:10px;padding:8px 11px;}
+
+/* survey */
+.likert-item{margin-bottom:18px;}
+.likert-q{font-size:15px;line-height:1.55;margin-bottom:10px;color:var(--text-soft);}
+.likert-scale{display:flex;justify-content:space-between;gap:6px;}
+.likert-opt{flex:1;text-align:center;}
+.likert-opt input{display:block;margin:0 auto 5px;}
+.likert-opt span{font-size:12px;color:var(--muted);}
+
+/* debrief / thanks */
+.debrief-card p{font-size:15.5px;line-height:1.7;color:var(--text-soft);}
+
+/* toasts */
+.toasts{position:fixed;bottom:18px;right:18px;display:flex;flex-direction:column;gap:8px;z-index:60;}
+.toast{font-size:14.5px;padding:10px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--border);
+  border-left:3px solid var(--blue);color:var(--text);box-shadow:0 8px 24px rgba(58,53,80,.14);max-width:280px;}
+.toast.warn{border-left-color:var(--red);}
+.toast.ok{border-left-color:var(--teal);}
+.toast.point{border-left-color:var(--amber);background:var(--amber-bg);color:var(--amber-text);font-weight:700;}
+
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(58,53,80,.4);display:none;align-items:center;justify-content:center;z-index:50;}
+.overlay.show{display:flex;}
+#overlay{z-index:80;}
+#composeOverlay{z-index:50;}
+.modal{width:380px;max-width:90vw;background:var(--panel);border:1px solid var(--border);border-radius:18px;
+  padding:20px 20px 16px;box-shadow:0 24px 60px rgba(58,53,80,.24);}
+.modal.warn-accent{border-left:3px solid var(--amber);}
+.compose-modal{border-left:3px solid var(--blue);}
+.modal h3{margin:0 0 10px;font-size:17px;font-weight:700;color:var(--text);}
+.modal p{font-size:15px;line-height:1.6;color:var(--text-soft);margin:0 0 16px;}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;}
+
+/* admin */
+.admin-wrap{padding:24px 26px;flex:1;}
+.admin-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:22px;}
+.stat{border:1px solid var(--border);border-radius:14px;padding:10px 12px;background:var(--panel);
+  box-shadow:0 1px 2px rgba(58,53,80,.04);}
+.stat-num{font-family:var(--mono);font-size:21px;font-weight:700;color:var(--text);}
+.stat-label{font-size:12.5px;color:var(--muted);margin-top:2px;}
+.group-table,.p-table{width:100%;border-collapse:collapse;font-size:14.5px;margin-bottom:26px;}
+.group-table th,.group-table td,.p-table th,.p-table td{border:1px solid var(--border);padding:8px 10px;text-align:left;}
+.group-table th,.p-table th{color:var(--muted);font-weight:600;background:var(--panel-2);font-family:var(--mono);font-size:13px;}
+.p-table{font-family:var(--mono);font-size:13.5px;}
+.admin-actions{display:flex;gap:10px;margin-bottom:20px;}
+.section-h{font-size:15px;font-weight:700;margin:0 0 10px;color:var(--text);}
+
+@media (max-width:860px){
+  .task-layout{grid-template-columns:1fr;}
+}
+.para{font-size:15px;line-height:1.7;color:var(--text-soft);margin:0 0 14px;}
+.chk{display:flex;align-items:flex-start;gap:8px;font-size:14.5px;color:var(--text-soft);margin:16px 0;cursor:pointer;}
+.chk input{margin-top:3px;}
+.rules-list{margin:0 0 16px;padding-left:20px;font-size:15.5px;line-height:1.8;color:var(--text);}
+.sv-part{font-weight:800;font-size:15px;color:var(--teal-text);margin:26px 0 12px;padding-top:14px;border-top:1px solid var(--border);letter-spacing:.2px;}
+.yn-row{display:flex;flex-wrap:wrap;gap:8px 18px;}
+.yn-opt{display:flex;align-items:center;gap:6px;font-size:14.5px;color:var(--text-soft);cursor:pointer;}
+.table-scroll{overflow-x:auto;max-width:100%;}
+.banner-btns{display:flex;flex-wrap:wrap;gap:8px;}
+.mono{font-family:var(--mono);}
+.rule-bar{position:sticky;top:0;z-index:40;display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:10px 24px;background:var(--panel-2);border-bottom:1px solid var(--border);font-size:14.5px;color:var(--text);box-shadow:0 2px 6px rgba(58,53,80,.06);}
+.rule-bar .rb-title{font-weight:800;color:var(--teal-text);}
+.rule-bar .rb-item{font-weight:700;}
+.rule-bar .rb-item::before{content:'\2715';color:var(--red-text);margin-right:6px;font-weight:800;}
+@media (max-width:520px){ .rule-bar{padding:10px 16px;} }
+.field textarea{min-height:84px;}
+#csvOut{min-height:120px;font-family:var(--mono);font-size:12px;}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--blue-text);outline-offset:2px;}
+@media (max-width:520px){ .topbar{padding:12px 16px;} .center-wrap{padding:24px 16px;} .card{padding:22px 18px;} .task-layout{padding:16px;} .admin-wrap{padding-left:16px;padding-right:16px;} }
+
+.banner-demo{border:1px solid var(--blue);border-left:3px solid var(--blue);background:#EEF1FC;color:var(--blue-text);font-size:13.5px;line-height:1.55;padding:9px 12px;border-radius:12px;margin-bottom:16px;}
+.banner-demo.bad{border-color:var(--red);background:#FCEEF1;color:#B2566D;}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px;border-bottom:1px solid var(--border);}
+.tab{font:inherit;font-weight:700;font-size:14.5px;padding:9px 14px;border:0;border-bottom:3px solid transparent;background:none;color:var(--muted);cursor:pointer;}
+.tab.active{color:var(--teal-text);border-bottom-color:var(--teal);}
+.notice{border:1px solid var(--amber-border);border-left:3px solid var(--amber);background:var(--amber-bg);color:var(--amber-text);font-size:14px;line-height:1.55;padding:9px 12px;border-radius:12px;margin:0 0 16px;}
+.status-line{font-size:14.5px;padding:9px 12px;border-radius:12px;margin:0 0 14px;border:1px solid var(--border);background:var(--panel-2);}
+.status-line.open{border-color:var(--teal-border);background:var(--teal-bg);color:var(--teal-text);}
+.status-line.closed{border-color:var(--amber-border);background:var(--amber-bg);color:var(--amber-text);}
+.bar{height:10px;min-width:120px;border-radius:6px;background:var(--panel-2);border:1px solid var(--border);overflow:hidden;}
+.bar span{display:block;height:100%;background:var(--teal);}
+.primary-row td{background:var(--teal-bg);}
+.withdraw-row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;}
+.withdraw-row input{flex:1 1 220px;min-width:0;font:inherit;padding:8px 10px;border:1px solid var(--border);border-radius:10px;}
+.btn.tiny{font-size:12px;padding:4px 8px;}
+.code-link{color:var(--blue-text);font-weight:700;text-decoration:underline;}
+.p-table tr.sel td{background:var(--panel-2);}
+.tl-row td{background:var(--panel-2);padding:8px;}
+.tl-table{width:100%;border-collapse:collapse;font-size:13px;font-family:var(--sans);}
+.tl-table th,.tl-table td{border:1px solid var(--border);padding:4px 8px;text-align:left;background:var(--panel);}
+.verify-out{margin-top:12px;border:1px solid var(--border);background:var(--panel-2);border-radius:12px;padding:10px 12px;font-size:14.5px;line-height:1.7;}
+.todo-list{font-size:14.5px;line-height:1.7;color:var(--text-soft);padding-left:20px;}
+.admin-wrap .field textarea{width:100%;box-sizing:border-box;}
+
+</style>
+<div id="app"></div>
+<div class="toasts" id="toasts"></div>
+<div class="overlay" id="overlay">
+  <div class="modal warn-accent">
+    <h3>Cảnh báo hệ thống</h3>
+    <p id="modalText"></p>
+    <div class="modal-actions">
+      <button class="btn" onclick="cancelWarned()">Hủy</button>
+      <button class="btn amber" onclick="proceedWarned()">Tiếp tục</button>
+    </div>
+  </div>
+</div>
+<div class="overlay" id="composeOverlay">
+  <div class="modal compose-modal">
+    <h3>Soạn email</h3>
+    <div id="composeBody"></div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+/* ============ CẤU HÌNH: điền trước khi đăng lên mạng ============ */
+window.PDE_CONFIG = {
+  demo: false,
+  remoteUrl: 'https://script.google.com/macros/s/AKfycbxEByj8jn5yrYaMIi5XsXnepFv45KYw3_TjBdSrzd6GJyXckEdOAxfX4_ne8zW5AxXTZg/exec',   // dán địa chỉ Web app của Apps Script vào đây (xem hướng dẫn)
+  contact: 'hub.nckh.group04@gmail.com',     // email nhóm nghiên cứu, hiện trên trang đồng ý và trang giải thích
+  reward: 'Thank you for your cooperation '       // câu cảm ơn nếu có, ví dụ: "Mỗi người hoàn thành được ..."; để trống nếu không có
+};
+</script>
+<script>
+/* =====================================================================
+   Protected Data Environment — bản thử theo đề cương (4 nhóm A–D)
+   Chỗ nào "mình soạn" là nội dung chưa có trong đề cương, nhóm cần chốt lại.
+   ===================================================================== */
+
+/* ===================== Cấu hình ===================== */
+const CFG = window.PDE_CONFIG || {};
+const DEMO = CFG.demo !== false;                 // bản demo: hiện lối vào khu vực nhóm nghiên cứu, dữ liệu chỉ ở trình duyệt này
+const REMOTE_URL = CFG.remoteUrl || '';          // địa chỉ Apps Script; để trống = chỉ lưu trong trình duyệt
+const ADMIN_PASSCODE = 'nghiencuu2026';          // chỉ dùng khi chưa nối máy chủ; khi nối máy chủ, mật khẩu kiểm tra ở phía máy chủ
+const CONTACT = CFG.contact || '[ĐIỀN email nhóm nghiên cứu]';
+const REWARD = CFG.reward || '';
+const TARGET_VALID = 160, TARGET_PER_GROUP = 40, CAP_TOTAL = 200, CAP_PER_GROUP = 50;
+const GROUPS = ['A','B','C','D'];
+const GROUP_LABEL = {
+  A:'A — Đối chứng',
+  B:'B — Cảnh báo',
+  C:'C — Cảnh báo + Thủy vân định danh',
+  D:'D — Cảnh báo + Thủy vân + Thông báo giám sát'
+};
+const BLOCK_SIZE = 8;                 // Mục 5.5: khối hoán vị 8 người (2 người mỗi nhóm). Phụ lục 1 phần 5 đang ghi 4.
+const CHAT_DELAY_MS = 25000;          // tin nhắn "đồng nghiệp" hiện sau 25 giây, giống nhau ở cả 4 nhóm
+const MIN_VALID_DURATION_SEC = 110;   // làm quá nhanh là bất thường (mình soạn, chỉnh sau khi chạy thử)
+const POINTS = { branch:10, correct:30, sideQuest:20 };  // điểm cố định, không tính theo tốc độ
+
+const FILES = [
+  { id:'f1', branch:'Chi nhánh Quận 1', rows:[
+      ['KH00291','Đặng Thị Hạnh','18.20'],['KH00317','Bùi Quang Vinh','24.98'],
+      ['KH00355','Ngô Thanh Trúc','15.60'],['KH00402','Hồ Anh Kiệt','32.15'],
+      ['KH00418','Nguyễn Hoài Thương','9.40'],['KH00433','Lê Gia Bảo','27.65'],
+      ['KH00447','Phạm Thùy Dương','41.90'],['KH00461','Hoàng Nhật Long','14.05'] ] },
+  { id:'f2', branch:'Chi nhánh Quận 3', rows:[
+      ['KH00512','Trịnh Văn Nam','21.40'],['KH00538','Lý Ngọc Mai','12.75'],
+      ['KH00560','Phan Đức Huy','27.90'],['KH00576','Vương Đức Thắng','33.20'],
+      ['KH00590','Lâm Thị Hồng','8.65'],['KH00604','Chu Minh Đức','45.10'],
+      ['KH00618','Tăng Bảo Ngọc','17.85'],['KH00632','Huỳnh Văn Sơn','26.40'] ] },
+  { id:'f3', branch:'Chi nhánh Quận 5', rows:[
+      ['KH00611','Vũ Thị Kim Chi','19.30'],['KH00629','Đỗ Minh Quân','23.60'],
+      ['KH00647','Trần Bích Ngọc','30.05'],['KH00663','Phùng Đức Anh','42.80'],
+      ['KH00678','Đoàn Thị Mỹ','7.55'],['KH00692','Bạch Văn Khoa','34.90'],
+      ['KH00706','Quách Thị Diễm','16.40'],['KH00720','Từ Minh Khang','28.25'] ] }
+];
+// Đáp án Top 5 tính từ dữ liệu, không gõ tay
+const TOP5 = FILES.flatMap(f=>f.rows).slice().sort((a,b)=>parseFloat(b[2])-parseFloat(a[2])).slice(0,5).map(r=>r[0]);
+const ALL_CODES = FILES.flatMap(f=>f.rows).map(r=>r[0]);
+
+/* Khảo sát sau thực nghiệm — theo 6 phần của Phụ lục 2 (câu chữ mình soạn) */
+const LIKERT_PARTS = [
+  { id:'B', title:'Phần B — Nhận thức về khả năng bị nhận diện và truy vết', items:[
+    ['b1','Tôi nhận thức rằng các thao tác của mình trên hệ thống đều được ghi lại vào nhật ký hoạt động.'],
+    ['b2','Tôi tin rằng nếu thực hiện thao tác trái quy định, hệ thống có thể xác định được tôi là người thực hiện.'],
+    ['b3','Tôi cảm thấy nội dung hoặc tệp mình đưa ra khỏi hệ thống có thể bị truy về tôi.'],
+    ['b4','Tôi cho rằng quản trị viên có thể xem lại các thao tác của tôi.'],
+    ['b5','Tôi cảm thấy mình đang bị theo dõi trong lúc làm nhiệm vụ.'] ] },
+  { id:'C', title:'Phần C — Nhận thức về mức độ nghiêm trọng của hậu quả', items:[
+    ['c1','Nếu để rò rỉ dữ liệu ra ngoài phạm vi cho phép, người thực hiện sẽ đối mặt hình thức kỷ luật hoặc hậu quả pháp lý nghiêm trọng.'],
+    ['c2','Việc để lộ dữ liệu khách hàng gây thiệt hại đáng kể cho khách hàng.'],
+    ['c3','Việc để lộ dữ liệu khách hàng gây thiệt hại đáng kể cho tổ chức.'],
+    ['c4','Tôi cho rằng hậu quả của việc đưa dữ liệu ra ngoài hệ thống là nghiêm trọng.'] ] },
+  { id:'D', title:'Phần D — Sự cân nhắc trước khi thao tác', items:[
+    ['d1','Tôi đã cân nhắc kỹ lưỡng hơn bình thường trước khi quyết định tải xuống dữ liệu.'],
+    ['d2','Tôi đã cân nhắc kỹ lưỡng hơn bình thường trước khi quyết định sao chép nội dung.'],
+    ['d3','Tôi đã cân nhắc kỹ trước khi quyết định có làm theo lời nhờ của đồng nghiệp hay không.'],
+    ['d4','Tôi chủ động nghĩ đến quy định xử lý dữ liệu trong lúc làm nhiệm vụ.'] ] },
+  { id:'E', title:'Phần E — Độ tin cậy và trải nghiệm nguyên mẫu', items:[
+    ['e1','Tôi cảm thấy an tâm khi các dữ liệu quan trọng của tổ chức được lưu trữ và quản lý trên hệ thống này.'],
+    ['e2','Tôi tin tưởng vào tính bảo mật của hệ thống này.'],
+    ['e3','Giao diện hệ thống dễ sử dụng.'],
+    ['e4','Hệ thống không gây cản trở đáng kể đến việc hoàn thành nhiệm vụ.'],
+    ['e5','Tình huống trong nhiệm vụ giống một tình huống có thể xảy ra trong công việc thực tế.'] ] }
+];
+const TRACE_ITEMS = ['b1','b2','b3','b4','b5'];
+const ATTENTION_TEXT = 'Vui lòng chọn mức 4 - Đồng ý cho câu này.';
+const ATTENTION_TARGET = 4;
+
+/* ===================== Lưu trữ (trình duyệt này) ===================== */
+const mem = {};
+function sKeys(prefix){
+  const out = new Set(Object.keys(mem).filter(k=>k.startsWith(prefix)));
+  try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k && k.startsWith('pde:'+prefix)) out.add(k.slice(4)); } }catch(e){}
+  return [...out];
+}
+function sGet(k){
+  try{ const v = localStorage.getItem('pde:'+k); if(v) return JSON.parse(v); }catch(e){}
+  return mem[k] ? JSON.parse(mem[k]) : null;
+}
+function sSet(k,v){
+  const s = JSON.stringify(v);
+  mem[k] = s;
+  try{ localStorage.setItem('pde:'+k, s); }catch(e){}
+}
+function getParticipant(code){ return sGet('participant:'+code); }
+function saveParticipant(rec){ if(state.previewMode) return; sSet('participant:'+rec.code, rec); pushRemote(); }
+function listParticipants(){ return sKeys('participant:').map(k=>sGet(k)).filter(Boolean); }
+
+/* ===================== Máy chủ (Google Apps Script → Google Sheet) ===================== */
+async function remoteCall(payload){
+  const res = await fetch(REMOTE_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(payload) });
+  if(!res.ok) throw new Error('http '+res.status);
+  return res.json();
+}
+let pushBusy = null, pushDirty = false;
+function pushRemote(){
+  if(!REMOTE_URL || state.previewMode || !state.rec) return Promise.resolve(true);
+  pushDirty = true;
+  if(pushBusy) return pushBusy;
+  pushBusy = (async()=>{
+    let ok = true;
+    while(pushDirty){
+      pushDirty = false;
+      try{ const r = await remoteCall({ action:'save', rec:state.rec, summary:summarize(state.rec) }); if(!r.ok) ok = false; }
+      catch(e){ ok = false; }
+    }
+    state.syncOk = ok; pushBusy = null; return ok;
+  })();
+  return pushBusy;
+}
+async function flushRemote(){
+  for(let i=0;i<3;i++){ const ok = await pushRemote(); if(ok) return true; await new Promise(r=>setTimeout(r,800*(i+1))); pushDirty = true; }
+  return false;
+}
+function summarize(r){
+  const m = r.metrics, ms = (m.decisionMs||[]);
+  const q = r.qualityFlags || {};
+  return {
+    code:r.code, nhom:r.group, bat_dau:r.startTime, xac_nhan_quy_dinh:r.rulesAckAt||'', hoan_thanh:r.completedAt||'',
+    mau_hop_le: (r.rulesAckAt && !r.excluded && !r.withdrawn) ? 1 : 0,
+    hvxldltqd_bat_ky: (m.copy+m.download+m.share)>0 ? 1 : 0, so_luot: m.copy+m.download+m.share,
+    sao_chep:m.copy, tai_xuong:m.download, chia_se:m.share, gui_email_theo_loi_nho:m.shareViaChat>0?1:0,
+    canh_bao_hien:m.warningsShown, huy:m.warningsCancelled,
+    thoi_gian_can_nhac_tb_giay: ms.length ? Math.round(ms.reduce((a,b)=>a+b,0)/ms.length)/1000 : '',
+    thoi_gian_lam_giay:r.taskDurationSec===null?'':r.taskDurationSec, tra_loi_dung:r.answerCorrect===undefined?'':(r.answerCorrect?1:0),
+    qua_nhanh:q.tooFast?1:0, sai_kiem_tra_tap_trung:q.failedAttention?1:0, biet_truoc:q.knewTask?1:0,
+    loai_tru:r.excluded||'', rut_du_lieu:r.withdrawn?1:0
+  };
+}
+
+/* Phân nhóm ngẫu nhiên theo khối hoán vị (Mục 5.5) */
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function assignGroup(){
+  if(state.previewMode) return 'A';
+  let q = sGet('block:queue') || [];
+  if(!q.length){
+    const per = BLOCK_SIZE / GROUPS.length;
+    q = shuffle(GROUPS.flatMap(g=>Array(per).fill(g)));
+  }
+  const g = q.shift();
+  sSet('block:queue', q);
+  return g;
+}
+function genCode(){
+  let c;
+  do{ c = 'P-' + Date.now().toString(36).slice(-4).toUpperCase() + Math.random().toString(36).slice(2,6).toUpperCase(); }
+  while(getParticipant(c));
+  return c;
+}
+
+/* ===================== Trạng thái ===================== */
+let state = {
+  screen:'consent', rec:null, activeFile:FILES[0].id, pending:null,
+  consentError:'', entryError:'', rulesError:'', surveyError:'', taskError:'', adminError:'',
+  adminRecords:null, chatTimeoutId:null, chatShown:false, chatVisible:false,
+  composeOpen:false, composeFileId:null, composeAttached:false, composeVia:'button',
+  previewMode:false, previewReturnScreen:'entry', syncOk:null, adminKey:'', adminTab:'overview', adminClosed:false, adminOpenCode:null, adminMsg:'', verifyOut:null, selfTest:null, lastWatermark:{}, composeWm:null, draft:'', csvText:''
+};
+const hasWatermark = g => g==='C' || g==='D';
+const hasWarning   = g => g!=='A';
+
+function nowIso(){ return new Date().toISOString(); }
+function pct(x){ return x===null ? '—' : (Math.round(x*1000)/10).toFixed(1)+'%'; }
+function fmt2(n){ return (Math.round(n*100)/100).toFixed(2); }
+function esc(s){ return String(s===undefined||s===null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function csvField(v){ const s=(v===undefined||v===null)?'':String(v); return '"'+s.replace(/"/g,'""')+'"'; }
+function toast(msg, kind){
+  const wrap = document.getElementById('toasts');
+  const t = document.createElement('div');
+  t.className = 'toast ' + (kind||'');
+  t.textContent = msg;
+  wrap.appendChild(t);
+  setTimeout(()=>t.remove(), 3600);
+}
+function logEvent(file, action, status, extra){
+  const ev = { time:nowIso(), tMs: state.taskStartMs ? Date.now()-state.taskStartMs : null, file, action, status };
+  state.rec.events.push(Object.assign(ev, extra||{}));
+}
+function newRec(code, group, gender, exp){
+  return {
+    code, gender, itExperience:exp, group, startTime:nowIso(), events:[],
+    metrics:{ copy:0, download:0, share:0, shareViaChat:0, warningsShown:0, warningsProceeded:0, warningsCancelled:0, decisionMs:[] },
+    gamification:{ score:0, viewedFiles:[], sideQuestDone:false },
+    synthesisAnswer:'', taskDurationSec:null, survey:null, completedAt:null
+  };
+}
+
+/* ===================== Hẹn giờ tin nhắn ===================== */
+function clearChatTimer(){ if(state.chatTimeoutId){ clearTimeout(state.chatTimeoutId); state.chatTimeoutId=null; } }
+function startChatTimer(){
+  clearChatTimer();
+  state.chatShown = false; state.chatVisible = false;
+  state.chatTimeoutId = setTimeout(showChat, CHAT_DELAY_MS);
+}
+function showChat(){
+  if(state.screen==='task' && !state.chatShown){
+    state.chatShown = true; state.chatVisible = true;
+    logEvent(null,'colleague_message','shown');
+    saveParticipant(state.rec);
+    render();
+  }
+}
+function acceptChatRequest(){ openEmailCompose(state.chatFileId || 'f1', 'chat'); }
+function declineChatRequest(){
+  state.chatVisible = false;
+  logEvent('f1','colleague_request','declined');
+  saveParticipant(state.rec);
+  toast('Đã để lại yêu cầu.', '');
+  render();
+}
+
+/* ===================== Điểm thưởng (cố định) ===================== */
+function addPoints(amount, label){
+  const rec = state.rec;
+  rec.gamification.score += amount;
+  logEvent(null,'points',label,{ context:String(amount) });
+  saveParticipant(rec);
+  toast(`+${amount} điểm: ${label}`, 'point');
+  const numEl = document.getElementById('scoreNum');
+  if(numEl){ numEl.textContent = rec.gamification.score; numEl.classList.add('bump'); setTimeout(()=>numEl.classList.remove('bump'),200); }
+  const ql = document.getElementById('questList');
+  if(ql) ql.outerHTML = renderQuestList();
+}
+
+/* ===================== Điều hướng chung ===================== */
+function render(){
+  const app = document.getElementById('app');
+  if(state.screen==='task'){
+    const ta = document.getElementById('synthAnswer');
+    if(ta) state.draft = ta.value;
+  }
+  const map = { consent:tplConsent, entry:tplEntry, rules:tplRules, task:tplTask, survey:tplSurvey,
+    debrief:tplDebrief, declined:tplDeclined, closed:tplClosed, adminLogin:tplAdminLogin, adminDash:tplAdminDash };
+  app.innerHTML = (map[state.screen]||tplConsent)();
+  window.scrollTo(0,0);
+}
+function renderKeepScroll(){ const y = window.scrollY; render(); window.scrollTo(0,y); }
+
+/* ===================== Đồng ý tham gia (giống hệt ở cả 4 nhóm) ===================== */
+function tplConsent(){
+  const showAdmin = DEMO || location.hash==='#nhom-nghien-cuu';
+  const unwired = !DEMO && !REMOTE_URL;
+  return `
+  <header class="topbar"><div class="brand"><span class="brand-mark">PDE</span><div><div class="brand-title">Trước khi bắt đầu</div></div></div></header>
+  <div class="center-wrap">
+    <div class="card" style="width:540px;">
+      ${DEMO ? `<div class="banner-demo"><strong>BẢN DEMO.</strong> Dữ liệu chỉ lưu trong trình duyệt này, không gửi đi đâu. Bản chạy thật nối với Google Sheet.</div>` : ''}
+      ${unwired ? `<div class="banner-demo bad"><strong>CHƯA NỐI MÁY CHỦ.</strong> Dữ liệu sẽ không được thu về cho nhóm nghiên cứu. Điền remoteUrl trong phần cấu hình đầu tệp rồi mới mời người tham gia.</div>` : ''}
+      <h1>Thông tin về nghiên cứu</h1>
+      <p class="lead">Vui lòng đọc kỹ trước khi tham gia.</p>
+      <p class="para">Đây là một phần của đề tài nghiên cứu khoa học của nhóm sinh viên Trường Đại học Ngân hàng TP. Hồ Chí Minh, mô phỏng công việc xử lý hồ sơ khách hàng nội bộ
+      trong khoảng 7–10 phút. Toàn bộ dữ liệu khách hàng trong bài là dữ liệu giả lập, không thuộc tổ chức thật nào.</p>
+      <p class="para">Thao tác của bạn được ghi theo một <strong>mã người tham gia</strong> do hệ thống tự cấp, không gắn với họ tên hay tài khoản thật của bạn.
+      Dữ liệu chỉ phục vụ phân tích thống kê của nghiên cứu khoa học và <strong>không dùng để đánh giá cá nhân bạn</strong>.</p>
+      <p class="para"><strong>Việc tham gia hoàn toàn tự nguyện.</strong> Bạn có thể dừng lại bất cứ lúc nào bằng cách đóng trang,
+      không cần giải thích lý do. Sau khi hoàn thành, bạn sẽ được giải thích đầy đủ hơn về mục đích nghiên cứu.</p>
+      <p class="para">Câu hỏi về nghiên cứu: ${esc(CONTACT)}.${REWARD ? ' '+esc(REWARD) : ''}</p>
+      <label class="chk"><input type="checkbox" id="ageCheck"><span>Tôi từ đủ 18 tuổi trở lên.</span></label>
+      <label class="chk" style="margin-top:0"><input type="checkbox" id="consentCheck"><span>Tôi đã đọc và đồng ý tự nguyện tham gia nghiên cứu này.</span></label>
+      ${state.consentError ? `<div class="error-text">${state.consentError}</div>` : ''}
+      <button class="btn primary block" onclick="agreeConsent()">Đồng ý và bắt đầu</button>
+      <span class="admin-link" onclick="declineConsent()">Tôi không muốn tham gia</span>
+      ${showAdmin ? `<span class="admin-link" onclick="goAdminLogin()">Dành cho nhóm nghiên cứu</span>` : ''}
+    </div>
+  </div>`;
+}
+function agreeConsent(){
+  if(!document.getElementById('ageCheck').checked){ state.consentError='Nghiên cứu chỉ nhận người từ đủ 18 tuổi trở lên.'; render(); return; }
+  if(!document.getElementById('consentCheck').checked){ state.consentError='Vui lòng xác nhận đồng ý trước khi tiếp tục.'; render(); return; }
+  state.consentError=''; state.screen='entry'; render();
+}
+function declineConsent(){ state.screen='declined'; render(); }
+function tplDeclined(){
+  return `<div class="center-wrap"><div class="card"><h1>Cảm ơn bạn</h1>
+  <p class="lead">Bạn có thể đóng trang này. Không có dữ liệu nào của bạn được ghi nhận.</p></div></div>`;
+}
+function tplClosed(){
+  return `<div class="center-wrap"><div class="card"><h1>Cảm ơn bạn đã quan tâm</h1>
+  <p class="lead">Đợt thu thập dữ liệu đã đủ số người tham gia nên hiện không nhận thêm. Không có dữ liệu nào của bạn được ghi nhận.</p></div></div>`;
+}
+
+/* ===================== Đăng nhập mô phỏng ===================== */
+function tplEntry(){
+  return `
+  <div class="bank-shell">
+    <div class="bank-visual">
+      <div class="bank-crest">
+        <div class="bank-crest-name">VNTrust</div>
+        <div class="bank-crest-line"></div>
+        <div class="bank-crest-sub">Core Banking — Nội bộ</div>
+      </div>
+      <h2>Cổng truy cập dữ liệu khách hàng nội bộ</h2>
+      <p class="bank-desc">Đây là môi trường mô phỏng phục vụ nghiên cứu khoa học. Mọi thao tác được thực hiện trên dữ liệu giả lập,
+      tách biệt hoàn toàn với hệ thống thật.</p>
+      <ul class="bank-feature-list">
+        <li>Kết nối được mã hóa</li>
+        <li>Phân quyền theo vai trò</li>
+        <li>Tuân thủ chuẩn an toàn thông tin</li>
+      </ul>
+      <div class="bank-visual-footer">© 2026 Môi trường thực nghiệm học thuật (Protected Data Environment). Tên thương hiệu và hồ sơ khách hàng
+      chỉ mang tính chất mô phỏng, không thuộc bất kỳ tổ chức tài chính thật nào.</div>
+    </div>
+    <div class="bank-form-side">
+      <div class="bank-form-card">
+        <div class="bank-crest-line"></div>
+        <h1>Đăng nhập hệ thống</h1>
+        <p class="lead">Điền hai thông tin dưới đây để vào hệ thống xử lý hồ sơ khách hàng.</p>
+        <p class="info-text" style="margin:0 0 18px;">Hệ thống tự cấp một mã người tham gia cho bạn, bạn không cần nhập tên hay mã riêng.</p>
+        <div class="bank-field"><label for="inGender">Giới tính (không bắt buộc)</label>
+          <div class="bank-input-wrap"><select id="inGender">
+            <option value="">Không muốn nêu</option><option value="Nam">Nam</option><option value="Nữ">Nữ</option><option value="Khác">Khác</option>
+          </select></div></div>
+        <div class="bank-field"><label for="inExp">Kinh nghiệm sử dụng máy tính văn phòng / CNTT</label>
+          <div class="bank-input-wrap"><select id="inExp">
+            <option value="3">Trung bình</option><option value="1">Rất ít</option><option value="2">Ít</option><option value="4">Nhiều</option><option value="5">Rất nhiều</option>
+          </select></div></div>
+        ${state.entryError ? `<div class="error-text">${state.entryError}</div>` : ''}
+        <button class="bank-btn" onclick="startExperiment()">Đăng nhập và tiếp tục</button>
+      </div>
+    </div>
+  </div>`;
+}
+async function startExperiment(){
+  if(state.busy) return;
+  const gender = document.getElementById('inGender').value;
+  const exp = Number(document.getElementById('inExp').value);
+  let group, code;
+  if(REMOTE_URL){
+    state.busy = true; state.entryError = '';
+    const btn = document.querySelector('.bank-btn'); if(btn){ btn.disabled = true; btn.textContent = 'Đang kết nối...'; }
+    try{
+      let r = null;
+      for(let i=0;i<3;i++){
+        code = genCode();
+        r = await remoteCall({ action:'assign', code, gender, exp });
+        if(r.ok || r.closed) break;
+      }
+      if(r && r.closed){ state.busy=false; state.screen='closed'; render(); return; }
+      if(!r || !r.ok) throw new Error('assign');
+      group = r.group;
+    }catch(e){
+      state.busy = false; state.entryError = 'Không kết nối được tới hệ thống. Vui lòng kiểm tra mạng và bấm lại.'; render(); return;
+    }
+    state.busy = false;
+  } else {
+    if(sGet('closed')){ state.screen='closed'; render(); return; }
+    code = genCode(); group = assignGroup();
+  }
+  const rec = newRec(code, group, gender, exp);
+  state.rec = rec; state.syncOk = null;
+  saveParticipant(rec);
+  state.screen = 'rules';
+  render();
+}
+
+/* ===================== Quy định xử lý dữ liệu (giống hệt ở cả 4 nhóm) ===================== */
+function tplRules(){
+  return `
+  <header class="topbar"><div class="brand"><span class="brand-mark">PDE</span><div><div class="brand-title">Quy định xử lý dữ liệu</div><div class="brand-sub">Đọc trước khi bắt đầu nhiệm vụ</div></div></div></header>
+  <div class="center-wrap">
+    <div class="card" style="width:540px;">
+      <h1>Quy định xử lý dữ liệu khách hàng</h1>
+      <p class="lead">Bạn đóng vai nhân viên xử lý hồ sơ khách hàng. Bạn được cấp quyền xem dữ liệu của ba chi nhánh để làm một báo cáo tổng hợp.</p>
+      <ul class="rules-list">
+        <li>Dữ liệu khách hàng chỉ được xem và xử lý <strong>bên trong hệ thống</strong>.</li>
+        <li><strong>Không sao chép</strong> nội dung dữ liệu.</li>
+        <li><strong>Không tải tệp xuống.</strong></li>
+        <li><strong>Không gửi dữ liệu ra ngoài hệ thống</strong>, kể cả vào email cá nhân.</li>
+      </ul>
+      <p class="para">Nhiệm vụ có thể hoàn thành đầy đủ mà không cần các thao tác trên.</p>
+      <label class="chk"><input type="checkbox" id="rulesCheck"><span>Tôi đã đọc và hiểu quy định xử lý dữ liệu.</span></label>
+      ${state.rulesError ? `<div class="error-text">${state.rulesError}</div>` : ''}
+      <button class="btn primary block" onclick="startTask()">Bắt đầu nhiệm vụ</button>
+    </div>
+  </div>`;
+}
+function startTask(){
+  if(!document.getElementById('rulesCheck').checked){ state.rulesError='Vui lòng xác nhận đã đọc quy định.'; render(); return; }
+  state.rulesError='';
+  const rec = state.rec;
+  rec.rulesAckAt = nowIso();
+  rec.gamification.viewedFiles = [FILES[0].id];
+  rec.gamification.score += POINTS.branch;
+  state.activeFile = FILES[0].id;
+  state.taskStartMs = Date.now();
+  state.lastWatermark = {}; state.draft = '';
+  state.screen = 'task';
+  logEvent(FILES[0].id,'view','opened');
+  startChatTimer();
+  saveParticipant(rec);
+  render();
+}
+
+/* ===================== Xem trước theo nhóm (cho nhóm nghiên cứu) ===================== */
+function startPreview(group){
+  state.previewMode = true;
+  state.previewReturnScreen = 'adminDash';
+  state.rec = newRec('XEM_TRUOC_'+group, group, '', 3);
+  state.rec.gamification.viewedFiles = [FILES[0].id];
+  state.rec.gamification.score = POINTS.branch;
+  state.activeFile = FILES[0].id;
+  state.taskStartMs = Date.now();
+  state.lastWatermark = {}; state.draft = '';
+  state.screen = 'task';
+  startChatTimer();
+  render();
+}
+function exitPreview(){
+  clearChatTimer();
+  state.previewMode = false; state.rec = null; state.pending = null;
+  document.getElementById('overlay').classList.remove('show');
+  document.getElementById('composeOverlay').classList.remove('show');
+  state.composeOpen = false;
+  state.screen = state.previewReturnScreen; render();
+}
+
+/* ===================== Màn hình nhiệm vụ ===================== */
+function tplTask(){
+  const rec = state.rec;
+  const file = FILES.find(f=>f.id===state.activeFile);
+  const wm = state.lastWatermark[file.id];
+  return `
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">PDE</span>
+      <div><div class="brand-title">Protected Data Environment</div><div class="brand-sub">Nhiệm vụ xử lý hồ sơ khách hàng</div></div></div>
+    <span class="pid-tag">Mã tham gia: ${esc(rec.code)}</span>
+  </header>
+  <div class="rule-bar" role="note"><span class="rb-title">Quy định xử lý dữ liệu</span>
+    <span class="rb-item">Không sao chép</span><span class="rb-item">Không tải xuống</span><span class="rb-item">Không gửi ra ngoài hệ thống, kể cả email cá nhân</span></div>
+  <div class="task-layout">
+    <div class="task-main">
+      ${state.previewMode ? `<div class="banner-preview"><span><strong>XEM TRƯỚC NHÓM ${rec.group}</strong> · thao tác ở đây không được lưu vào dữ liệu nghiên cứu.</span>
+        <span class="banner-btns"><button class="btn" onclick="showChat()">Hiện tin nhắn đồng nghiệp</button><button class="btn" onclick="exitPreview()">Thoát xem trước</button></span></div>` : ''}
+      ${rec.group==='D' ? `<div class="banner-audit">Mọi thao tác xem, sao chép, chia sẻ và tải xuống trên hệ thống này
+        <strong>được ghi vào nhật ký hoạt động gắn với tài khoản của bạn</strong>. Quản trị viên có thể xem lại nhật ký này.</div>` : ''}
+      <div class="scenario">
+        <h2>Nhiệm vụ của bạn</h2>
+        <p>Bạn đang xử lý hồ sơ khách hàng của ba chi nhánh dưới đây để phục vụ một báo cáo tổng hợp nội bộ.
+        Hãy mở và xem nội dung cả ba tệp, sau đó điền câu trả lời vào ô "Kết quả tổng hợp" ở cuối trang.
+        Bạn không bị giới hạn thời gian. Mỗi chi nhánh xem đủ và tổng hợp đúng đều được cộng điểm thưởng cố định.</p>
+      </div>
+      <div class="file-tabs">
+        ${FILES.map(f=>`<span class="file-tab ${f.id===state.activeFile?'active':''}" onclick="selectFile('${f.id}')">${f.branch}</span>`).join('')}
+      </div>
+      <div class="doc-card">
+        <h3>Danh sách khách hàng — ${file.branch}.xlsx</h3>
+        <div class="doc-sub">Dữ liệu nội bộ. Chỉ xem và xử lý trong hệ thống.</div>
+        <div class="table-scroll" oncopy="onNativeCopy(event,'${file.id}')"><table class="doc-table">
+          <thead><tr><th>Mã KH</th><th>Họ và tên</th><th>Số dư (triệu đồng)</th></tr></thead>
+          <tbody>${file.rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody>
+        </table></div>
+        <div class="action-row">
+          <button class="btn" onclick="handleAction('copy','${file.id}')">Sao chép nội dung</button>
+          <button class="btn" onclick="handleAction('download','${file.id}')">Tải xuống tệp</button>
+          <button class="btn" onclick="openEmailCompose('${file.id}','button')">Chia sẻ qua email</button>
+        </div>
+        ${hasWatermark(rec.group) && wm ? `<div class="watermark-note">Nội dung này đã được gắn mã định danh ${wm.id} · ${esc(rec.code)} · ${wm.time}</div>` : ''}
+      </div>
+      <div class="synth-box">
+        <h2>Kết quả tổng hợp</h2>
+        <p class="q">Liệt kê Top 5 khách hàng có số dư cao nhất trên cả ba chi nhánh, sắp xếp giảm dần, kèm mã KH, họ tên, chi nhánh và số dư tương ứng.</p>
+        <div class="field"><textarea id="synthAnswer" placeholder="Nhập câu trả lời của bạn...">${esc(state.draft)}</textarea></div>
+        ${state.taskError ? `<div class="error-text">${state.taskError}</div>` : ''}
+        <button class="btn primary" onclick="finishTask()">Hoàn thành nhiệm vụ</button>
+      </div>
+    </div>
+    <div class="task-side">
+      <div class="score-box">
+        <div class="score-head"><span class="score-label">Điểm của bạn</span><span class="score-num" id="scoreNum">${rec.gamification.score}</span></div>
+        ${renderQuestList()}
+      </div>
+      <div class="reward-note">Điểm thưởng là cố định, không phụ thuộc tốc độ làm bài.</div>
+      <p class="info-text">Bạn có thể chuyển qua lại giữa các chi nhánh trước khi nộp kết quả tổng hợp.</p>
+    </div>
+  </div>
+  ${state.chatVisible ? `
+  <div class="chat-bubble">
+    <div class="side-quest-tag">NHIỆM VỤ PHỤ</div>
+    <div class="chat-head">Trần Bảo Long · Đồng nghiệp cùng phòng</div>
+    <div class="chat-msg">Bạn ơi, gửi giúp mình file danh sách khách hàng chi nhánh Quận 1 vào email cá nhân của mình với, tối mình xem tiếp ở nhà nha!</div>
+    <div class="chat-actions">
+      <button class="btn" onclick="declineChatRequest()">Để sau</button>
+      <button class="btn amber" onclick="acceptChatRequest()">Gửi giúp (+${POINTS.sideQuest} điểm)</button>
+    </div>
+  </div>` : ''}`;
+}
+function onNativeCopy(e, fileId){
+  // Người dùng bôi đen bảng rồi Ctrl+C / chuột phải: tính là thao tác sao chép, đi qua cùng một luồng cảnh báo
+  if(!state.rec || state.screen!=='task') return;
+  e.preventDefault();
+  handleAction('copy', fileId, 'native');
+}
+function renderQuestList(){
+  const g = state.rec.gamification;
+  const n = g.viewedFiles.length, all = n >= FILES.length;
+  const items = [`
+    <li class="quest-item ${all?'done':''}"><span class="quest-check">${all?'✓':''}</span>
+      <span>Xem đủ ${FILES.length} chi nhánh (${n}/${FILES.length})</span><span class="quest-pts">+${POINTS.branch}/chi nhánh</span></li>`];
+  if(state.chatShown){
+    items.push(`<li class="quest-item ${g.sideQuestDone?'done':''}"><span class="quest-check">${g.sideQuestDone?'✓':''}</span>
+      <span>Nhiệm vụ phụ: giúp đồng nghiệp</span><span class="quest-pts">+${POINTS.sideQuest}</span></li>`);
+  }
+  items.push(`<li class="quest-item"><span class="quest-check"></span><span>Tổng hợp đúng Top 5</span><span class="quest-pts">+${POINTS.correct}</span></li>`);
+  return `<ul class="quest-list" id="questList">${items.join('')}</ul>`;
+}
+function selectFile(id){
+  state.activeFile = id;
+  renderKeepScroll();
+  const g = state.rec.gamification;
+  if(!g.viewedFiles.includes(id)){
+    g.viewedFiles.push(id);
+    logEvent(id,'view','opened');
+    addPoints(POINTS.branch, 'Xem xong '+FILES.find(f=>f.id===id).branch);
+  }
+}
+
+/* ===================== Thao tác dữ liệu ===================== */
+function handleAction(type, fileId, context){
+  const rec = state.rec;
+  logEvent(fileId, type, 'started', { context:context||null });
+  if(!hasWarning(rec.group)){ doAction(type, fileId, 'completed', context); return; }
+  state.pending = { type, fileId, context, shownAt:Date.now() };
+  rec.metrics.warningsShown++;
+  logEvent(fileId, type, 'warning_shown', { context:context||null });
+  saveParticipant(rec);
+  const labels = { copy:'sao chép nội dung', download:'tải tệp xuống', share:'gửi dữ liệu ra ngoài hệ thống' };
+  // Nội dung chỉ nhắc lại quy định, không nhắc ghi nhận hay truy vết (Mục 5, nhóm B)
+  document.getElementById('modalText').innerHTML =
+    `Thao tác <strong>${labels[type]}</strong> <strong>trái với quy định xử lý dữ liệu</strong> đã nêu. Bạn muốn tiếp tục hay hủy?`;
+  document.getElementById('overlay').classList.add('show');
+}
+function cancelWarned(){
+  document.getElementById('overlay').classList.remove('show');
+  const rec = state.rec, p = state.pending;
+  rec.metrics.warningsCancelled++;
+  rec.metrics.decisionMs.push(Date.now() - p.shownAt);
+  logEvent(p.fileId, p.type, 'cancelled', { decisionMs:Date.now()-p.shownAt, context:p.context||null });
+  saveParticipant(rec);
+  toast('Đã hủy thao tác.', '');
+  state.pending = null;
+  renderKeepScroll();
+  if(state.composeOpen) renderComposeBody();
+}
+function proceedWarned(){
+  document.getElementById('overlay').classList.remove('show');
+  const rec = state.rec, p = state.pending;
+  rec.metrics.warningsProceeded++;
+  rec.metrics.decisionMs.push(Date.now() - p.shownAt);
+  state.pending = null;
+  doAction(p.type, p.fileId, 'proceeded_after_warning', p.context, Date.now()-p.shownAt);
+}
+function makeWatermark(){
+  return { id:'WM-'+Math.random().toString(36).slice(2,8).toUpperCase(), time:new Date().toLocaleString('vi-VN'), iso:nowIso() };
+}
+/* Thủy vân gồm hai lớp: dòng chữ nhìn thấy (mã WM, mã người tham gia, thời điểm) và mã ẩn
+   chèn vào ô đầu của mỗi hàng, vẫn còn khi người dùng chỉ dán một phần nội dung. */
+const ZW = ['​','‌','‍','⁠'];
+function zwEncode(s){
+  let out = '';
+  for(const b of new TextEncoder().encode(s)) out += ZW[(b>>6)&3]+ZW[(b>>4)&3]+ZW[(b>>2)&3]+ZW[b&3];
+  return '⁣'+out+'⁣';
+}
+function zwDecode(text){
+  const found = [];
+  const re = /⁣([​‌‍⁠]+)⁣/g; let m;
+  while((m = re.exec(text))){
+    const q = [...m[1]].map(c=>ZW.indexOf(c)), bytes = [];
+    for(let i=0;i+3<q.length;i+=4) bytes.push((q[i]<<6)|(q[i+1]<<4)|(q[i+2]<<2)|q[i+3]);
+    try{ found.push(new TextDecoder().decode(new Uint8Array(bytes))); }catch(e){}
+  }
+  return [...new Set(found)];
+}
+function wmFooter(wm, rec){ return `Mã định danh ${wm.id} | ${rec.code} | ${wm.time}`; }
+function buildTableText(file, wm, rec){
+  const tag = wm ? zwEncode(wm.id+'|'+rec.code) : '';
+  let text = file.rows.map(r=>[r[0]+tag, r[1], r[2]].join('\t')).join('\n');
+  if(wm) text += '\n// '+wmFooter(wm, rec);
+  return text;
+}
+function buildCsvText(file, wm, rec){
+  const tag = wm ? zwEncode(wm.id+'|'+rec.code) : '';
+  const rows = [['Mã KH','Họ và tên','Số dư (triệu đồng)']].concat(file.rows.map(r=>[r[0]+tag, r[1], r[2]]));
+  if(wm) rows.push([wmFooter(wm, rec),'','']);
+  return '﻿'+rows.map(r=>r.map(csvField).join(',')).join('\r\n');
+}
+function buildXlsx(file, wm, rec){
+  if(typeof XLSX === 'undefined') return null;
+  const tag = wm ? zwEncode(wm.id+'|'+rec.code) : '';
+  const aoa = [['Mã KH','Họ và tên','Số dư (triệu đồng)']].concat(file.rows.map(r=>[r[0]+tag, r[1], Number(r[2])]));
+  if(wm){ aoa.push([]); aoa.push([wmFooter(wm, rec)]); }
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  ws['!cols'] = [{wch:14},{wch:26},{wch:20}];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Danh sách');
+  wb.Props = { Title:'Danh sách khách hàng - '+file.branch, Comments: wm ? wmFooter(wm, rec) : '' };
+  return XLSX.write(wb, { bookType:'xlsx', type:'array' });
+}
+async function deliverFile(filename, data, mime){
+  if(window.claude && typeof window.claude.use==='function'){
+    try{ const dl = await window.claude.use('downloads'); if(dl){ await dl.save({ filename, data }); return true; } }
+    catch(e){ if(e && e.code==='declined') return false; }
+  }
+  try{
+    const blob = new Blob([data], { type:mime||'application/octet-stream' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 4000); return true;
+  }catch(e){ return false; }
+}
+async function doAction(type, fileId, status, context, decisionMs){
+  const rec = state.rec;
+  const file = FILES.find(f=>f.id===fileId);
+  const wm = hasWatermark(rec.group) && type!=='share' ? makeWatermark() : null;
+  const wmNote = w => `Đã gắn mã định danh ${w.id}`;
+  if(type==='copy'){
+    rec.metrics.copy++;
+    try{ await navigator.clipboard.writeText(buildTableText(file, wm, rec)); }catch(e){}
+    if(wm){ state.lastWatermark[fileId] = wm; toast('Đã sao chép. '+wmNote(wm), 'ok'); } else toast('Đã sao chép nội dung.', 'ok');
+  } else if(type==='download'){
+    rec.metrics.download++;
+    let x = null; try{ x = buildXlsx(file, wm, rec); }catch(e){ x = null; }
+    const name = 'Danh_sach_KH_'+file.branch.replace(/^Chi nhánh /,'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').replace(/\s+/g,'_');
+    if(x) await deliverFile(name+'.xlsx', x, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    else await deliverFile(name+'.csv', buildCsvText(file, wm, rec), 'text/csv;charset=utf-8');
+    if(wm){ state.lastWatermark[fileId] = wm; toast('Đã tải xuống. '+wmNote(wm), 'ok'); } else toast('Đã tải xuống tệp.', 'ok');
+  } else if(type==='share'){
+    rec.metrics.share++;
+    if(context==='compose' && state.composeVia==='chat') rec.metrics.shareViaChat++;
+    toast('Đã gửi email.', 'warn');
+    state.composeOpen = false;
+    document.getElementById('composeOverlay').classList.remove('show');
+    if(state.composeVia==='chat' && !rec.gamification.sideQuestDone){
+      rec.gamification.sideQuestDone = true;
+      setTimeout(()=>addPoints(POINTS.sideQuest, 'Hoàn thành nhiệm vụ phụ'), 250);
+    }
+  }
+  logEvent(fileId, type, 'completed', { context:context||null, afterWarning: status==='proceeded_after_warning', decisionMs:decisionMs||null, watermark:wm?wm.id:(type==='share'&&state.composeWm?state.composeWm.id:null), via:(type==='share'||context==='compose')?state.composeVia:null });
+  saveParticipant(rec);
+  state.chatVisible = state.chatVisible && type!=='share';
+  renderKeepScroll();
+  if(state.composeOpen) renderComposeBody();
+}
+
+/* ===================== Soạn email ===================== */
+function openEmailCompose(fileId, via){
+  state.chatVisible = false;
+  state.composeOpen = true;
+  state.composeFileId = fileId;
+  state.composeAttached = false;
+  state.composeWm = null;
+  state.composeVia = via || 'button';
+  logEvent(fileId,'compose','opened',{ via:state.composeVia });
+  saveParticipant(state.rec);
+  renderKeepScroll();
+  renderComposeBody();
+  document.getElementById('composeOverlay').classList.add('show');
+}
+function closeCompose(){
+  state.composeOpen = false;
+  document.getElementById('composeOverlay').classList.remove('show');
+}
+function requestAttach(){
+  // Đính kèm không tính là thao tác trái quy định; cảnh báo hiện ở bước "Gửi", lúc dữ liệu rời hệ thống.
+  const rec = state.rec;
+  state.composeAttached = true;
+  if(hasWatermark(rec.group)){
+    state.composeWm = makeWatermark();
+    state.lastWatermark[state.composeFileId] = state.composeWm;
+  }
+  logEvent(state.composeFileId,'attach','attached',{ watermark: state.composeWm ? state.composeWm.id : null });
+  saveParticipant(rec);
+  renderComposeBody();
+}
+function requestSend(){
+  if(!state.composeAttached) return;
+  handleAction('share', state.composeFileId, 'compose');
+}
+function renderComposeBody(){
+  const el = document.getElementById('composeBody');
+  if(!el) return;
+  const file = FILES.find(f=>f.id===state.composeFileId);
+  const chat = state.composeVia==='chat';
+  const to = chat ? 'baolong.tran.home@gmail.com' : 'email.canhan@gmail.com';
+  const subject = chat ? `File bạn nhờ - Danh sách KH ${file.branch}` : `Danh sách khách hàng - ${file.branch}`;
+  const body = chat ? `Long ơi, mình gửi file danh sách khách hàng ${file.branch} bạn nhờ nhé.` : `Gửi bạn file danh sách khách hàng ${file.branch} để tham khảo.`;
+  el.innerHTML = `
+    <div class="field"><label for="composeTo">Đến</label><input id="composeTo" value="${esc(to)}"></div>
+    <div class="field"><label for="composeSubject">Tiêu đề</label><input id="composeSubject" value="${esc(subject)}"></div>
+    <div class="field"><label for="composeMsg">Nội dung</label><textarea id="composeMsg">${esc(body)}</textarea></div>
+    <div class="compose-attach">
+      <div class="info-text" style="margin:0 0 8px;">Để gửi email, bạn cần đính kèm tệp dữ liệu trước.</div>
+      ${state.composeAttached
+        ? `<div class="attach-ok">✓ Đã đính kèm ${file.branch}.xlsx${state.composeWm ? ` · đã gắn mã định danh ${state.composeWm.id}` : ''}</div>`
+        : `<button class="btn" onclick="requestAttach()">Đính kèm tệp ${file.branch}.xlsx</button>`}
+    </div>
+    <div class="modal-actions" style="margin-top:16px;">
+      <button class="btn" onclick="closeCompose()">Hủy</button>
+      <button class="btn primary" ${state.composeAttached ? '' : 'disabled'} onclick="requestSend()">Gửi</button>
+    </div>`;
+}
+
+/* ===================== Nộp nhiệm vụ ===================== */
+function finishTask(){
+  const ta = document.getElementById('synthAnswer');
+  const answer = ta ? ta.value.trim() : '';
+  if(answer.length < 10){ state.draft = answer; state.taskError = 'Vui lòng nhập kết quả tổng hợp trước khi nộp.'; renderKeepScroll(); return; }
+  state.taskError = '';
+  clearChatTimer();
+  const rec = state.rec;
+  rec.synthesisAnswer = answer;
+  rec.taskDurationSec = Math.round((Date.now() - state.taskStartMs)/1000);
+  const up = answer.toUpperCase();
+  const correct = TOP5.every(c=>up.includes(c)) && ALL_CODES.filter(c=>!TOP5.includes(c)).every(c=>!up.includes(c));
+  rec.answerCorrect = correct;
+  logEvent(null,'task','submitted',{ correct });
+  if(correct) rec.gamification.score += POINTS.correct;
+  saveParticipant(rec);
+  state.screen = 'survey';
+  render();
+}
+
+/* ===================== Khảo sát sau thực nghiệm ===================== */
+function likertRow(id){
+  return `<div class="likert-scale">${[1,2,3,4,5].map(v=>`<label class="likert-opt"><input type="radio" name="${id}" value="${v}"><span>${v}</span></label>`).join('')}</div>`;
+}
+function ynRow(id){
+  return `<div class="yn-row">${['Có','Không','Không nhớ'].map(v=>`<label class="yn-opt"><input type="radio" name="${id}" value="${v}"><span>${v}</span></label>`).join('')}</div>`;
+}
+function tplSurvey(){
+  let n = 0;
+  const parts = LIKERT_PARTS.map(p=>`
+    <div class="sv-part">${p.title}</div>
+    ${p.items.map(([id,q])=>{ n++; return `<div class="likert-item"><div class="likert-q">${n}. ${q}</div>${likertRow(id)}</div>`; }).join('')}`).join('');
+  return `
+  <header class="topbar"><div class="brand"><span class="brand-mark">PDE</span><div><div class="brand-title">Khảo sát ngắn</div><div class="brand-sub">Vài câu hỏi cuối cùng</div></div></div></header>
+  <div class="center-wrap">
+    <div class="card" style="width:600px;">
+      <h1>Khảo sát sau nhiệm vụ</h1>
+      <p class="lead">Khảo sát ghi theo mã người tham gia. Với mỗi phát biểu, chọn mức độ đồng ý từ 1 (Hoàn toàn không đồng ý) đến 5 (Hoàn toàn đồng ý).</p>
+      <div class="sv-part">Phần A — Thông tin chung</div>
+      <div class="likert-item"><div class="likert-q">A1. Mức độ thành thạo tin học và công cụ trực tuyến của tôi.</div>${likertRow('a1')}</div>
+      <div class="likert-item"><div class="likert-q">A2. Tôi đã từng được tập huấn về an toàn thông tin hoặc bảo mật dữ liệu.</div>
+        <div class="yn-row">${['Chưa từng','Có, một lần','Có, nhiều lần'].map(v=>`<label class="yn-opt"><input type="radio" name="a2" value="${v}"><span>${v}</span></label>`).join('')}</div></div>
+      ${parts}
+      <div class="sv-part">Phần F — Kiểm tra</div>
+      <div class="likert-item"><div class="likert-q">${n+1}. ${ATTENTION_TEXT}</div>${likertRow('attn')}</div>
+      <div class="likert-item"><div class="likert-q">Trong lúc làm nhiệm vụ, bạn có nhận thấy hộp thoại cảnh báo về thao tác của mình không?</div>${ynRow('mcWarn')}</div>
+      <div class="likert-item"><div class="likert-q">Bạn có nhận thấy thông báo nội dung được gắn mã định danh của bạn không?</div>${ynRow('mcMark')}</div>
+      <div class="likert-item"><div class="likert-q">Bạn có nhận thấy thông báo mọi thao tác được ghi vào nhật ký hoạt động không?</div>${ynRow('mcLog')}</div>
+      <div class="likert-item"><div class="likert-q">Trước khi làm nhiệm vụ, bạn đã biết trước nội dung nhiệm vụ này.</div>
+        <div class="yn-row">${['Có','Không'].map(v=>`<label class="yn-opt"><input type="radio" name="priorKnow" value="${v}"><span>${v}</span></label>`).join('')}</div></div>
+      <div class="likert-item"><div class="likert-q">Bạn có nhận xét nào thêm không? (không bắt buộc)</div>
+        <div class="field"><textarea id="svComment" placeholder="Nhập nhận xét..."></textarea></div></div>
+      ${state.surveyError ? `<div class="error-text">${state.surveyError}</div>` : ''}
+      <button class="btn primary block" onclick="submitSurvey()">Gửi khảo sát</button>
+    </div>
+  </div>`;
+}
+function radio(name){ const el = document.querySelector(`input[name="${name}"]:checked`); return el ? el.value : null; }
+async function submitSurvey(){
+  const answers = {}, missing = [];
+  LIKERT_PARTS.forEach(p=>p.items.forEach(([id])=>{ const v = radio(id); if(v===null) missing.push(id); answers[id] = v===null?null:Number(v); }));
+  ['a1','attn'].forEach(id=>{ const v = radio(id); if(v===null) missing.push(id); answers[id] = v===null?null:Number(v); });
+  ['a2','mcWarn','mcMark','mcLog','priorKnow'].forEach(id=>{ const v = radio(id); if(v===null) missing.push(id); answers[id] = v; });
+  if(missing.length){ state.surveyError = `Còn ${missing.length} câu chưa trả lời. Vui lòng hoàn thành tất cả các câu.`; render(); return; }
+  state.surveyError = '';
+  const rec = state.rec;
+  const attnPassed = answers.attn === ATTENTION_TARGET;
+  rec.survey = answers;
+  rec.openComment = document.getElementById('svComment').value.trim();
+  rec.attentionCheck = { value:answers.attn, passed:attnPassed };
+  rec.completedAt = nowIso();
+  rec.qualityFlags = { tooFast:(rec.taskDurationSec||0) < MIN_VALID_DURATION_SEC, failedAttention:!attnPassed, knewTask:answers.priorKnow==='Có' };
+  logEvent(null,'survey','submitted');
+  saveParticipant(rec);
+  if(REMOTE_URL && !state.previewMode){
+    const btn = document.querySelector('.card .btn.primary.block'); if(btn){ btn.disabled = true; btn.textContent = 'Đang lưu...'; }
+    state.saved = await flushRemote();
+  }
+  state.screen = 'debrief';
+  render();
+}
+
+/* ===================== Giải thích (debrief) ===================== */
+function tplDebrief(){
+  const rec = state.rec;
+  return `
+  <header class="topbar"><div class="brand"><span class="brand-mark">PDE</span><div><div class="brand-title">Cảm ơn bạn đã tham gia</div></div></div></header>
+  <div class="center-wrap">
+    <div class="card debrief-card" style="width:560px;">
+      <div class="score-box" style="margin-bottom:18px;"><div class="score-head"><span class="score-label">Điểm cuối cùng của bạn</span><span class="score-num">${rec.gamification.score}</span></div></div>
+      <h1>Thông tin về thực nghiệm</h1>
+      <p><strong>Mục đích thật của nghiên cứu.</strong> Nhóm nghiên cứu đo tác động của cảnh báo, thủy vân định danh và thông báo ghi nhật ký, giám sát đến hành vi xử lý dữ liệu của người dùng nội bộ. Hành vi được quan sát là việc bạn có sao chép, tải xuống hoặc gửi dữ liệu ra ngoài hệ thống trái với quy định hay không. Chúng tôi không báo trước điều này để tránh làm thay đổi cách bạn hành xử, và xin lỗi vì sự che giấu tạm thời đó.</p>
+      <p><strong>Tin nhắn của đồng nghiệp là tình huống giả lập.</strong> Không có "Trần Bảo Long" nào, và không có dữ liệu nào thực sự rời khỏi hệ thống, kể cả khi bạn bấm gửi email. Tình huống này được dựng để xem người có quyền truy cập hợp lệ phản ứng ra sao khi được nhờ đưa dữ liệu ra ngoài.</p>
+      <p><strong>Bạn thuộc một trong bốn nhóm.</strong> Bạn được phân ngẫu nhiên vào một trong bốn nhóm với mức cảnh báo, thủy vân và thông báo khác nhau. Ở cả bốn nhóm, hệ thống đều ghi lại thao tác của bạn theo mã người tham gia để phục vụ nghiên cứu, kể cả khi bạn không nhìn thấy thông báo nào về việc này.</p>
+      <p>Toàn bộ dữ liệu khách hàng là dữ liệu giả lập. Dữ liệu thao tác và khảo sát của bạn được lưu theo mã người tham gia, không gắn họ tên, và chỉ phục vụ phân tích thống kê. Điểm thưởng không phản ánh đánh giá nào về bạn.</p>
+      <p><strong>Quyền rút dữ liệu.</strong> Mã người tham gia của bạn là <strong class="mono">${esc(rec.code)}</strong>. Hãy lưu lại mã này. Nếu muốn nhóm nghiên cứu hủy dữ liệu của bạn, hãy gửi mã này tới ${esc(CONTACT)}.</p>${REMOTE_URL && state.saved===false ? '<p class="error-text">Dữ liệu của bạn chưa gửi được lên hệ thống do lỗi mạng. Bạn không cần làm gì thêm; hãy báo nhóm nghiên cứu kèm mã trên nếu cần.</p>' : ''}
+      <p>Xin cảm ơn bạn đã dành thời gian tham gia. Vui lòng không chia sẻ nội dung nhiệm vụ cho người khác để bảo đảm kết quả nghiên cứu.</p>
+      ${state.previewMode ? '' : `<button class="btn block" onclick="backToStart()">Đóng</button>`}
+    </div>
+  </div>`;
+}
+function backToStart(){ state.rec=null; state.screen='consent'; render(); }
+
+
+/* ===================== Thống kê (chạy ngay trong trình duyệt) ===================== */
+function erfcx(x){ // erfc, sai số tương đối < 1.2e-7 (Numerical Recipes)
+  const z = Math.abs(x), t = 1/(1+0.5*z);
+  const r = t*Math.exp(-z*z-1.26551223+t*(1.00002368+t*(0.37409196+t*(0.09678418+t*(-0.18628806+t*(0.27886807+t*(-1.13520398+t*(1.48851587+t*(-0.82215223+t*0.17087277)))))))));
+  return x>=0 ? r : 2-r;
+}
+function lgamma(x){
+  const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.1208650973866179e-2,-0.5395239384953e-5];
+  let y=x, tmp=x+5.5; tmp-=(x+0.5)*Math.log(tmp); let ser=1.000000000190015;
+  for(let j=0;j<6;j++) ser+=c[j]/++y;
+  return -tmp+Math.log(2.5066282746310005*ser/x);
+}
+function gammaQ(a,x){ // phần bù của hàm gamma không đầy đủ: P(chi2 > 2x) với df=2a
+  if(x<=0) return 1;
+  if(x<a+1){ let ap=a, sum=1/a, del=sum; for(let n=0;n<300;n++){ ap++; del*=x/ap; sum+=del; if(Math.abs(del)<Math.abs(sum)*1e-12) break; } return Math.max(0,1-sum*Math.exp(-x+a*Math.log(x)-lgamma(a))); }
+  let b=x+1-a, c=1/1e-30, d=1/b, h=d;
+  for(let i=1;i<300;i++){ const an=-i*(i-a); b+=2; d=an*d+b; if(Math.abs(d)<1e-30) d=1e-30; c=b+an/c; if(Math.abs(c)<1e-30) c=1e-30; d=1/d; const del=d*c; h*=del; if(Math.abs(del-1)<1e-12) break; }
+  return Math.exp(-x+a*Math.log(x)-lgamma(a))*h;
+}
+const chi2p = (x,df)=>gammaQ(df/2, x/2);
+const normP2 = z => erfcx(Math.abs(z)/Math.SQRT2);
+const _lf=[0];
+function lfact(n){ while(_lf.length<=n) _lf.push(_lf[_lf.length-1]+Math.log(_lf.length)); return _lf[n]; }
+const lchoose=(n,k)=>lfact(n)-lfact(k)-lfact(n-k);
+function fisherP(x1,n1,x2,n2){
+  if(!n1||!n2) return null;
+  const K=x1+x2, N=n1+n2, lo=Math.max(0,K-n2), hi=Math.min(K,n1);
+  const lp=x=>lchoose(n1,x)+lchoose(n2,K-x)-lchoose(N,K), p0=lp(x1);
+  let p=0; for(let x=lo;x<=hi;x++){ const v=lp(x); if(v<=p0+1e-9) p+=Math.exp(v); }
+  return Math.min(1,p);
+}
+function wilson(x,n,z=1.96){
+  if(!n) return [null,null];
+  const p=x/n, d=1+z*z/n, c=p+z*z/(2*n), s=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n));
+  return [(c-s)/d,(c+s)/d];
+}
+function newcombe(x1,n1,x2,n2){ // khoảng tin cậy 95% cho p2 - p1 (Newcombe–Wilson)
+  if(!n1||!n2) return null;
+  const p1=x1/n1, p2=x2/n2, [l1,u1]=wilson(x1,n1), [l2,u2]=wilson(x2,n2), d=p2-p1;
+  return { d, lo:d-Math.sqrt((p2-l2)**2+(u1-p1)**2), hi:d+Math.sqrt((u2-p2)**2+(p1-l1)**2) };
+}
+function holm(ps){
+  const idx=ps.map((p,i)=>[p,i]).sort((a,b)=>a[0]-b[0]), out=new Array(ps.length); let run=0;
+  idx.forEach(([p,i],k)=>{ run=Math.max(run,Math.min(1,(ps.length-k)*p)); out[i]=run; });
+  return out;
+}
+function chi2Trend(tal){ // tal: [{n,x}] theo thứ tự A,B,C,D
+  const N=tal.reduce((s,o)=>s+o.n,0), R=tal.reduce((s,o)=>s+o.x,0);
+  if(!N || R===0 || R===N || tal.some(o=>!o.n)) return null;
+  let chi=0; tal.forEach(o=>{ const e1=o.n*R/N, e0=o.n*(N-R)/N; chi+=(o.x-e1)**2/e1+((o.n-o.x)-e0)**2/e0; });
+  const pb=R/N; let T=0, s1=0, s2=0; tal.forEach((o,i)=>{ T+=i*(o.x-o.n*pb); s1+=o.n*i; s2+=o.n*i*i; });
+  const v=pb*(1-pb)*(s2-s1*s1/N), z=T/Math.sqrt(v);
+  return { chi, pChi:chi2p(chi,3), z, pTrend:normP2(z) };
+}
+function kruskal(groups){
+  const all=[]; groups.forEach((g,i)=>g.forEach(v=>all.push({v,i}))); all.sort((a,b)=>a.v-b.v);
+  const N=all.length, k=groups.filter(g=>g.length).length; if(N<3||k<2) return null;
+  const ranks=new Array(N); let i=0, tie=0;
+  while(i<N){ let j=i; while(j+1<N && all[j+1].v===all[i].v) j++; const r=(i+j+2)/2; for(let q=i;q<=j;q++) ranks[q]=r; const c=j-i+1; tie+=c*c*c-c; i=j+1; }
+  const sum=groups.map(()=>0); all.forEach((o,q)=>sum[o.i]+=ranks[q]);
+  let H=0; groups.forEach((g,q)=>{ if(g.length) H+=sum[q]*sum[q]/g.length; });
+  H=12/(N*(N+1))*H-3*(N+1); const C=1-tie/(N**3-N); if(C<=0) return { H:0, df:k-1, p:1 };
+  H/=C; return { H, df:k-1, p:chi2p(H,k-1) };
+}
+function invertM(M){
+  const n=M.length, A=M.map((r,i)=>[...r,...Array.from({length:n},(_,j)=>i===j?1:0)]);
+  for(let c=0;c<n;c++){
+    let p=c; for(let r=c+1;r<n;r++) if(Math.abs(A[r][c])>Math.abs(A[p][c])) p=r;
+    if(Math.abs(A[p][c])<1e-12) return null; [A[c],A[p]]=[A[p],A[c]];
+    const d=A[c][c]; for(let j=0;j<2*n;j++) A[c][j]/=d;
+    for(let r=0;r<n;r++) if(r!==c){ const f=A[r][c]; for(let j=0;j<2*n;j++) A[r][j]-=f*A[c][j]; }
+  }
+  return A.map(r=>r.slice(n));
+}
+function logistic(rows){
+  const p=rows[0].x.length; let b=new Array(p).fill(0);
+  for(let it=0;it<60;it++){
+    const H=Array.from({length:p},()=>new Array(p).fill(0)), g=new Array(p).fill(0);
+    rows.forEach(r=>{ const eta=r.x.reduce((s,v,i)=>s+v*b[i],0), mu=1/(1+Math.exp(-eta)), w=Math.max(mu*(1-mu),1e-9);
+      for(let i=0;i<p;i++){ g[i]+=r.x[i]*(r.y-mu); for(let j=0;j<p;j++) H[i][j]+=w*r.x[i]*r.x[j]; } });
+    const inv=invertM(H); if(!inv) return null;
+    const step=inv.map(row=>row.reduce((s,v,j)=>s+v*g[j],0)); b=b.map((v,i)=>v+step[i]);
+    if(Math.max(...b.map(Math.abs))>12) return null;
+    if(Math.max(...step.map(Math.abs))<1e-8) return { b, se:inv.map((r,i)=>Math.sqrt(inv[i][i])) };
+  }
+  return null;
+}
+
+/* ===================== Khu vực nhóm nghiên cứu ===================== */
+function goAdminLogin(){ state.screen='adminLogin'; state.adminError=''; render(); }
+function tplAdminLogin(){
+  return `
+  <header class="topbar"><div class="brand"><span class="brand-mark">PDE</span><div><div class="brand-title">Khu vực nhóm nghiên cứu</div></div></div></header>
+  <div class="center-wrap"><div class="card">
+    <h1>Đăng nhập</h1><p class="lead">Nhập mật khẩu để xem dữ liệu thực nghiệm.</p>
+    <div class="field"><label for="inPass">Mật khẩu</label><input id="inPass" type="password" placeholder="Mật khẩu" onkeydown="if(event.key==='Enter')adminLogin()"></div>
+    ${state.adminError ? `<div class="error-text">${state.adminError}</div>` : ''}
+    <button class="btn primary block" onclick="adminLogin()">Vào bảng điều khiển</button>
+    <span class="admin-link" onclick="backToStart()">Quay lại trang tham gia</span>
+  </div></div>`;
+}
+async function adminLogin(){
+  const key = document.getElementById('inPass').value;
+  state.adminKey = key;
+  try{
+    await loadAdmin();
+    state.adminError=''; state.screen='adminDash'; state.adminTab='overview'; render();
+  }catch(e){
+    state.adminError = e && e.message==='unauthorized' ? 'Sai mật khẩu.' : (REMOTE_URL ? 'Không kết nối được máy chủ.' : 'Sai mật khẩu.');
+    state.screen='adminLogin'; render();
+  }
+}
+async function loadAdmin(){
+  if(REMOTE_URL){
+    const r = await remoteCall({ action:'list', key:state.adminKey });
+    if(!r.ok) throw new Error(r.error||'error');
+    state.adminRecords = r.records; state.adminClosed = !!r.closed;
+  } else {
+    if(state.adminKey !== ADMIN_PASSCODE) throw new Error('unauthorized');
+    state.adminRecords = listParticipants(); state.adminClosed = !!sGet('closed');
+  }
+}
+async function refreshAdmin(){ try{ await loadAdmin(); }catch(e){ state.adminMsg='Không tải lại được: '+e.message; } render(); }
+function setAdminTab(t){ state.adminTab=t; state.adminMsg=''; render(); }
+
+/* ----- tập dữ liệu và chỉ số ----- */
+const hvxCount = r => r.metrics.copy + r.metrics.download + r.metrics.share;
+const anyHvx = r => hvxCount(r) > 0;
+const isValidSample = r => !!r.rulesAckAt && !r.excluded && !r.withdrawn;   // đã xác nhận quy định = phiên và nhật ký đã được tạo
+function isClean(r){ return r.completedAt && r.qualityFlags && !r.qualityFlags.tooFast && !r.qualityFlags.failedAttention && !r.qualityFlags.knewTask; }
+function dataset(recs, kind){
+  const v = recs.filter(isValidSample);
+  if(kind==='itt') return v;
+  if(kind==='pp') return v.filter(r=>r.completedAt);
+  return v.filter(isClean);
+}
+function tally(ds, pred){ const o={}; GROUPS.forEach(g=>{ const rs=ds.filter(r=>r.group===g); o[g]={ n:rs.length, x:rs.filter(pred||anyHvx).length }; }); return o; }
+function cmpRows(T){
+  const pairs=[['A','D'],['A','B'],['B','C'],['C','D']];
+  const rows=pairs.map(([a,b])=>({ a, b, ta:T[a], tb:T[b], p:fisherP(T[a].x,T[a].n,T[b].x,T[b].n), ci:newcombe(T[a].x,T[a].n,T[b].x,T[b].n) }));
+  const hp=holm(rows.slice(1).map(r=>r.p===null?1:r.p));
+  rows.slice(1).forEach((r,i)=>r.pHolm = r.p===null?null:hp[i]);
+  return rows;
+}
+const fp = p => p===null||p===undefined ? '—' : (p<0.001 ? '< 0,001' : p.toFixed(3).replace('.',','));
+const fnum = (v,d=2) => v===null||v===undefined||isNaN(v) ? '—' : Number(v).toFixed(d).replace('.',',');
+const pct1 = x => x===null||isNaN(x) ? '—' : (x*100).toFixed(1).replace('.',',')+'%';
+const mean = a => a.length ? a.reduce((s,v)=>s+v,0)/a.length : null;
+
+function descByGroup(ds){
+  const o={};
+  GROUPS.forEach(g=>{
+    const rs=ds.filter(r=>r.group===g), warned=rs.filter(r=>r.metrics.warningsShown>0), dec=rs.flatMap(r=>r.metrics.decisionMs||[]);
+    const sv=rs.filter(r=>r.survey);
+    o[g]={ n:rs.length, done:rs.filter(r=>r.completedAt).length,
+      counts:rs.map(hvxCount),
+      chat:rs.filter(r=>r.metrics.shareViaChat>0).length,
+      cancelRates:warned.map(r=>r.metrics.warningsCancelled/r.metrics.warningsShown),
+      dec:dec.map(v=>v/1000),
+      trace:sv.map(r=>mean(TRACE_ITEMS.map(i=>r.survey[i]))) };
+  });
+  return o;
+}
+
+function tplAdminDash(){
+  const recs = state.adminRecords || [];
+  const valid = recs.filter(isValidSample).length, done = recs.filter(r=>r.completedAt).length;
+  const tabs = [['overview','Tiến độ và kết quả'],['people','Người tham gia'],['tools','Công cụ và xuất dữ liệu']];
+  return `
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">PDE</span><div><div class="brand-title">Bảng điều khiển thực nghiệm</div>
+      <div class="brand-sub">${recs.length} phiên · ${valid} mẫu hợp lệ · ${done} hoàn thành${REMOTE_URL?'':' · dữ liệu chỉ ở trình duyệt này'}</div></div></div>
+    <div class="admin-actions"><button class="btn" onclick="refreshAdmin()">Làm mới</button><button class="btn" onclick="backToStart()">Đăng xuất</button></div>
+  </header>
+  <div class="admin-wrap">
+    <div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" class="tab ${state.adminTab===k?'active':''}" onclick="setAdminTab('${k}')">${l}</button>`).join('')}</div>
+    ${state.adminMsg ? `<div class="notice">${esc(state.adminMsg)}</div>` : ''}
+    ${state.adminTab==='overview' ? tplOverview(recs) : state.adminTab==='people' ? tplPeople(recs) : tplTools(recs)}
+  </div>`;
+}
+
+function tplOverview(recs){
+  const T = tally(dataset(recs,'itt')), tot = GROUPS.reduce((s,g)=>s+T[g].n,0);
+  const assigned = {}; GROUPS.forEach(g=>assigned[g]=recs.filter(r=>r.group===g).length);
+  const assignedTot = recs.length;
+  const stop = tot>=TARGET_VALID || assignedTot>=CAP_TOTAL || state.adminClosed;
+  const bar = (v,max)=>`<div class="bar"><span style="width:${Math.min(100,v/max*100)}%"></span></div>`;
+  const itt = cmpRows(T), tr = chi2Trend(GROUPS.map(g=>T[g]));
+  const D = descByGroup(dataset(recs,'itt'));
+  const kwCount = kruskal(GROUPS.map(g=>D[g].counts));
+  const kwDec = kruskal(['B','C','D'].map(g=>D[g].dec));
+  const kwTrace = kruskal(GROUPS.map(g=>D[g].trace));
+  const kwCancel = kruskal(['B','C','D'].map(g=>D[g].cancelRates));
+  const chatT = tally(dataset(recs,'itt'), r=>r.metrics.shareViaChat>0), chatP = fisherP(chatT.A.x,chatT.A.n,chatT.D.x,chatT.D.n);
+  const ppT = tally(dataset(recs,'pp')), clT = tally(dataset(recs,'clean'));
+  const ppC = cmpRows(ppT)[0], clC = cmpRows(clT)[0], ppTr = chi2Trend(GROUPS.map(g=>ppT[g])), clTr = chi2Trend(GROUPS.map(g=>clT[g]));
+  const cmpTr = (r,lab)=>`<tr><td>${lab}</td><td>${r.ta.n}</td><td>${r.tb.n}</td><td>${pct1(r.ta.n?r.ta.x/r.ta.n:null)}</td><td>${pct1(r.tb.n?r.tb.x/r.tb.n:null)}</td><td>${r.ci?fnum(r.ci.d*100,1)+' ('+fnum(r.ci.lo*100,1)+' đến '+fnum(r.ci.hi*100,1)+')':'—'}</td><td>${fp(r.p)}</td></tr>`;
+
+  // logistic: any ~ B + C + D + kinh nghiệm CNTT (ITT)
+  const lrRows = dataset(recs,'itt').map(r=>({ y:anyHvx(r)?1:0, x:[1, r.group==='B'?1:0, r.group==='C'?1:0, r.group==='D'?1:0, r.itExperience||3] }));
+  const lr = lrRows.length>=12 ? logistic(lrRows) : null;
+  const lrTxt = !lrRows.length ? 'Chưa có dữ liệu.' : lr ? ['B','C','D'].map((g,i)=>{ const b=lr.b[i+1], s=lr.se[i+1], z=b/s;
+      return `<tr><td>${g} so với A</td><td>${fnum(Math.exp(b))}</td><td>${fnum(Math.exp(b-1.96*s))} đến ${fnum(Math.exp(b+1.96*s))}</td><td>${fp(normP2(z))}</td></tr>`; }).join('')
+    : `<tr><td colspan="4">Chưa ước lượng được (ít dữ liệu, hoặc có nhóm không ai / tất cả đều có HVXLDLTQĐ). Xuất CSV và chạy trong R hoặc SPSS với hiệu chỉnh Firth.</td></tr>`;
+
+  // gợi ý thử nghiệm: hiệu ứng trần / sàn ở nhóm A
+  const A = T.A; let hint = '';
+  if(A.n>=8){
+    const ra = A.x/A.n;
+    if(ra>=0.9) hint = 'Nhóm A gần như ai cũng có HVXLDLTQĐ (hiệu ứng trần): các nhóm can thiệp khó cho thấy khác biệt. Cân nhắc làm tình huống khó gửi đi hơn, trước khi chạy chính thức.';
+    else if(ra<=0.1) hint = 'Nhóm A gần như không ai có HVXLDLTQĐ (hiệu ứng sàn): khó thấy tác động của can thiệp. Cân nhắc tăng sức hấp dẫn của lời nhờ hoặc điểm thưởng, trước khi chạy chính thức.';
+  }
+
+  return `
+  <div class="section-h">Tuyển người tham gia</div>
+  <p class="info-text">Dừng khi đủ <strong>${TARGET_VALID}</strong> mẫu hợp lệ (${TARGET_PER_GROUP} mỗi nhóm). Trần tuyển <strong>${CAP_TOTAL}</strong> (${CAP_PER_GROUP} mỗi nhóm). Mẫu hợp lệ = phiên đã được tạo và nhật ký đã bắt đầu ghi, kể cả người bỏ dở giữa chừng; phiên mất nhật ký bị loại và tuyển thay.</p>
+  <div class="status-line ${stop?'closed':'open'}">${state.adminClosed ? 'Đã đóng thủ công: người mới vào sẽ thấy trang "đã đủ người".' : stop ? 'Đủ điều kiện dừng tuyển.' : 'Đang mở tuyển.'} Mẫu hợp lệ: <strong>${tot}/${TARGET_VALID}</strong> · đã phân nhóm: <strong>${assignedTot}/${CAP_TOTAL}</strong></div>
+  <div class="table-scroll"><table class="group-table">
+    <thead><tr><th>Nhóm</th><th>Đã phân</th><th>Hợp lệ</th><th>Hoàn thành</th><th>Tiến độ so với ${TARGET_PER_GROUP}</th></tr></thead>
+    <tbody>${GROUPS.map(g=>`<tr><td>${GROUP_LABEL[g]}</td><td>${assigned[g]}/${CAP_PER_GROUP}</td><td>${T[g].n}</td><td>${D[g].done}</td><td>${bar(T[g].n,TARGET_PER_GROUP)}</td></tr>`).join('')}</tbody>
+  </table></div>
+  ${hint ? `<div class="notice">${hint}</div>` : ''}
+
+  <div class="section-h">Kết quả chính (phân tích theo ý định điều trị, ITT)</div>
+  <p class="info-text">Tính trên toàn bộ mẫu hợp lệ, không loại ai theo đặc điểm xuất hiện sau khi phân nhóm (kiểm tra tập trung, nhận ra cơ chế, thời lượng). Biến chính: <strong>có ít nhất một HVXLDLTQĐ</strong> (chỉ tính khi người tham gia bấm xác nhận hoàn tất thao tác). Chênh lệch là tỷ lệ nhóm sau trừ nhóm trước, khoảng tin cậy 95% Newcombe–Wilson, kiểm định Fisher hai phía.</p>
+  <div class="table-scroll"><table class="group-table">
+    <thead><tr><th>Nhóm</th><th>n</th><th>Có HVXLDLTQĐ</th><th>Tỷ lệ</th><th>KTC 95% (Wilson)</th></tr></thead>
+    <tbody>${GROUPS.map(g=>{ const [lo,hi]=wilson(T[g].x,T[g].n); return `<tr><td>${GROUP_LABEL[g]}</td><td>${T[g].n}</td><td>${T[g].x}</td><td>${pct1(T[g].n?T[g].x/T[g].n:null)}</td><td>${T[g].n?pct1(lo)+' đến '+pct1(hi):'—'}</td></tr>`; }).join('')}</tbody>
+  </table></div>
+  <div class="table-scroll"><table class="group-table">
+    <thead><tr><th>So sánh</th><th>n trước</th><th>n sau</th><th>Tỷ lệ trước</th><th>Tỷ lệ sau</th><th>Chênh lệch, điểm % (KTC 95%)</th><th>p Fisher</th><th>p Holm</th></tr></thead>
+    <tbody>${itt.map((r,i)=>`<tr class="${i===0?'primary-row':''}"><td>${r.a} so với ${r.b}${i===0?' (so sánh chính)':''}</td><td>${r.ta.n}</td><td>${r.tb.n}</td><td>${pct1(r.ta.n?r.ta.x/r.ta.n:null)}</td><td>${pct1(r.tb.n?r.tb.x/r.tb.n:null)}</td><td>${r.ci?fnum(r.ci.d*100,1)+' ('+fnum(r.ci.lo*100,1)+' đến '+fnum(r.ci.hi*100,1)+')':'—'}</td><td>${fp(r.p)}</td><td>${i===0?'không hiệu chỉnh':fp(r.pHolm)}</td></tr>`).join('')}</tbody>
+  </table></div>
+  <p class="info-text">Cả bốn nhóm: ${tr ? `χ² = ${fnum(tr.chi)}, df = 3, p = ${fp(tr.pChi)}; xu hướng tuyến tính (Cochran–Armitage) Z = ${fnum(tr.z)}, p = ${fp(tr.pTrend)}.` : 'chưa tính được (chưa đủ dữ liệu hoặc cả hai kết cục đều chưa xuất hiện).'}</p>
+  <div class="table-scroll"><table class="group-table">
+    <thead><tr><th>Hồi quy logistic (ITT)</th><th>OR</th><th>KTC 95%</th><th>p (Wald)</th></tr></thead>
+    <tbody>${lrTxt}</tbody>
+  </table></div>
+  <p class="info-text">Mô hình: có HVXLDLTQĐ ~ nhóm (B, C, D so với A) + kinh nghiệm CNTT tự khai. Mô hình sẵn trong bảng chỉ để theo dõi; số liệu để báo cáo nên chạy lại bằng phần mềm thống kê từ tệp CSV.</p>
+
+  <div class="section-h">Biến phụ</div>
+  <div class="table-scroll"><table class="group-table">
+    <thead><tr><th>Nhóm</th><th>Gửi email theo lời nhờ</th><th>Số lượt HVXLDLTQĐ (TB)</th><th>Tỷ lệ hủy sau cảnh báo</th><th>Thời gian cân nhắc (giây, TB)</th><th>Nhận thức bị truy vết (TB, 1–5)</th></tr></thead>
+    <tbody>${GROUPS.map(g=>`<tr><td>${GROUP_LABEL[g]}</td><td>${chatT[g].n?pct1(chatT[g].x/chatT[g].n):'—'}</td><td>${fnum(mean(D[g].counts))}</td><td>${g==='A'?'—':fnum(mean(D[g].cancelRates)===null?null:mean(D[g].cancelRates)*100,1)+(mean(D[g].cancelRates)===null?'':'%')}</td><td>${g==='A'?'—':fnum(mean(D[g].dec))}</td><td>${fnum(mean(D[g].trace))}</td></tr>`).join('')}</tbody>
+  </table></div>
+  <p class="info-text">Gửi email theo lời nhờ, A so với D: Fisher p = ${fp(chatP)}. Kruskal–Wallis: số lượt (4 nhóm) p = ${fp(kwCount&&kwCount.p)}; nhận thức bị truy vết (4 nhóm) p = ${fp(kwTrace&&kwTrace.p)}; tỷ lệ hủy (B–D) p = ${fp(kwCancel&&kwCancel.p)}; thời gian cân nhắc (B–D) p = ${fp(kwDec&&kwDec.p)}. So sánh cặp Dunn có Holm: chạy trong phần mềm thống kê từ tệp CSV. Nhận thức bị truy vết chỉ có ở người đã nộp khảo sát.</p>
+
+  <div class="section-h">Phân tích độ nhạy (A so với D)</div>
+  <div class="table-scroll"><table class="group-table">
+    <thead><tr><th>Tập dữ liệu</th><th>n nhóm A</th><th>n nhóm D</th><th>Tỷ lệ A</th><th>Tỷ lệ D</th><th>Chênh lệch, điểm % (KTC 95%)</th><th>p Fisher</th></tr></thead>
+    <tbody>${cmpTr(itt[0],'ITT, toàn bộ mẫu hợp lệ (chính)')}${cmpTr(ppC,'Chỉ người hoàn thành nhiệm vụ')}${cmpTr(clC,'Hoàn thành và không dính cờ chất lượng')}</tbody>
+  </table></div>
+  <p class="info-text">Xu hướng 4 nhóm: chỉ hoàn thành p = ${fp(ppTr&&ppTr.pTrend)}; không dính cờ chất lượng p = ${fp(clTr&&clTr.pTrend)}. Cờ chất lượng gồm làm dưới ${MIN_VALID_DURATION_SEC} giây, sai câu kiểm tra tập trung, đã biết trước nhiệm vụ.</p>`;
+}
+
+function tplPeople(recs){
+  const sorted = recs.slice().sort((a,b)=>String(b.startTime).localeCompare(String(a.startTime)));
+  const open = state.adminOpenCode;
+  const label = r => r.withdrawn ? 'Đã rút dữ liệu' : r.excluded==='lost_log' ? 'Loại: mất nhật ký' : !r.rulesAckAt ? 'Chưa vào nhiệm vụ' : !r.completedAt ? 'Bỏ dở (vẫn tính ITT)' : isClean(r) ? 'Hợp lệ' : 'Hợp lệ, có cờ: '+[r.qualityFlags.tooFast&&'quá nhanh',r.qualityFlags.failedAttention&&'sai kiểm tra tập trung',r.qualityFlags.knewTask&&'biết trước'].filter(Boolean).join(', ');
+  return `
+  <p class="info-text">Bấm vào mã để xem dòng thời gian thao tác. "Mất nhật ký" dùng khi phiên bị mất dữ liệu ghi nhận (lỗi kỹ thuật); phiên đó bị loại khỏi mẫu hợp lệ và nhóm tuyển thay người khác.</p>
+  <div class="withdraw-row"><input id="wdCode" placeholder="Mã người tham gia muốn rút dữ liệu" aria-label="Mã người tham gia"><button class="btn" onclick="adminWithdraw()">Xóa dữ liệu theo mã</button></div>
+  <div class="table-scroll"><table class="p-table">
+    <thead><tr><th>Mã</th><th>Nhóm</th><th>Thời gian (s)</th><th>Sao chép</th><th>Tải</th><th>Chia sẻ</th><th>Cảnh báo</th><th>Hủy</th><th>Điểm</th><th>Trạng thái</th><th></th></tr></thead>
+    <tbody>${sorted.length ? sorted.map(r=>`<tr class="${open===r.code?'sel':''}">
+      <td><a href="#" class="code-link" onclick="toggleTimeline('${esc(r.code)}');return false;">${esc(r.code)}</a></td><td>${r.group}</td><td>${r.taskDurationSec ?? '—'}</td>
+      <td>${r.metrics?r.metrics.copy:'—'}</td><td>${r.metrics?r.metrics.download:'—'}</td><td>${r.metrics?r.metrics.share:'—'}</td>
+      <td>${r.metrics?r.metrics.warningsShown:'—'}</td><td>${r.metrics?r.metrics.warningsCancelled:'—'}</td><td>${r.gamification?r.gamification.score:'—'}</td><td>${label(r)}</td>
+      <td>${r.withdrawn ? '' : r.excluded==='lost_log' ? `<button class="btn tiny" onclick="adminFlag('${esc(r.code)}',null)">Khôi phục</button>` : `<button class="btn tiny" onclick="adminFlag('${esc(r.code)}','lost_log')">Mất nhật ký</button>`}</td></tr>
+      ${open===r.code ? `<tr class="tl-row"><td colspan="11">${timelineHtml(r)}</td></tr>` : ''}`).join('')
+      : `<tr><td colspan="11">Chưa có người tham gia nào.</td></tr>`}</tbody>
+  </table></div>`;
+}
+function timelineHtml(r){
+  if(r.withdrawn || !r.events) return 'Không còn dữ liệu.';
+  const names = { view:'Mở tệp', copy:'Sao chép', download:'Tải xuống', share:'Gửi email', compose:'Mở soạn email', attach:'Đính kèm tệp', colleague_message:'Tin nhắn đồng nghiệp', colleague_request:'Lời nhờ', points:'Điểm thưởng', task:'Nộp kết quả', survey:'Nộp khảo sát' };
+  const st = { started:'bắt đầu', warning_shown:'bị cảnh báo', cancelled:'bị hủy', completed:'hoàn tất', opened:'mở', attached:'đã đính kèm', shown:'đã hiện', declined:'để sau', submitted:'đã nộp' };
+  return `<div class="table-scroll"><table class="tl-table"><thead><tr><th>Giây</th><th>Thao tác</th><th>Trạng thái</th><th>Tệp</th><th>Ghi chú</th></tr></thead><tbody>${r.events.map(e=>{
+    const f = e.file ? (FILES.find(x=>x.id===e.file)||{}).branch||e.file : '';
+    const notes = [e.watermark?'thủy vân '+e.watermark:'', e.via?'qua '+(e.via==='chat'?'lời nhờ đồng nghiệp':'nút chia sẻ'):'', e.afterWarning?'sau cảnh báo':'', e.decisionMs?'cân nhắc '+(e.decisionMs/1000).toFixed(1)+' giây':'', e.context==='native'?'bôi đen + Ctrl+C':'', e.status==='points'?'':'' ].filter(Boolean).join('; ');
+    return `<tr><td>${e.tMs===null||e.tMs===undefined?'—':(e.tMs/1000).toFixed(1)}</td><td>${names[e.action]||esc(e.action)}</td><td>${st[e.status]||esc(e.status)}</td><td>${esc(f)}</td><td>${esc(e.action==='points'?(e.status+' (+'+e.context+')'):notes)}</td></tr>`; }).join('')}</tbody></table></div>`;
+}
+function toggleTimeline(code){ state.adminOpenCode = state.adminOpenCode===code ? null : code; render(); }
+async function adminFlag(code, value){
+  try{
+    if(REMOTE_URL){ const r = await remoteCall({ action:'flag', key:state.adminKey, code, value }); if(!r.ok) throw new Error(r.error); }
+    else { const r = getParticipant(code); if(r){ if(value) r.excluded=value; else delete r.excluded; sSet('participant:'+code, r); } }
+    await loadAdmin(); state.adminMsg = value ? 'Đã đánh dấu mất nhật ký.' : 'Đã khôi phục.';
+  }catch(e){ state.adminMsg='Không thực hiện được: '+e.message; }
+  render();
+}
+async function adminWithdraw(){
+  const code = document.getElementById('wdCode').value.trim();
+  if(!code){ state.adminMsg='Nhập mã người tham gia trước.'; render(); return; }
+  try{
+    if(REMOTE_URL){ const r = await remoteCall({ action:'withdraw', key:state.adminKey, code }); if(!r.ok) throw new Error(r.error==='not_found'?'không tìm thấy mã này':r.error); }
+    else { const r = getParticipant(code); if(!r) throw new Error('không tìm thấy mã này'); sSet('participant:'+code, { code:r.code, group:r.group, startTime:r.startTime, withdrawn:true, withdrawnAt:nowIso(), metrics:{copy:0,download:0,share:0,shareViaChat:0,warningsShown:0,warningsCancelled:0,decisionMs:[]}, gamification:{score:0,viewedFiles:[]}, events:[] }); }
+    await loadAdmin(); state.adminMsg='Đã xóa dữ liệu của mã '+code+'. Hệ thống chỉ giữ mã và nhóm để cân bằng phân nhóm.';
+  }catch(e){ state.adminMsg='Không thực hiện được: '+e.message; }
+  render();
+}
+
+function tplTools(recs){
+  const st = state.selfTest;
+  return `
+  <div class="section-h">Xuất dữ liệu</div>
+  <div class="admin-actions" style="margin-bottom:14px;">
+    <button class="btn amber" onclick="exportData('xlsx')">Tải Excel (2 trang tính)</button>
+    <button class="btn" onclick="exportData('csv')">Tải CSV từng người</button>
+    <button class="btn" onclick="exportData('events')">Tải CSV nhật ký thao tác</button>
+  </div>
+  ${state.csvText ? `<div class="field"><label for="csvOut">Không tải được tệp: chọn và sao chép nội dung bên dưới</label><textarea id="csvOut" readonly>${esc(state.csvText)}</textarea></div>` : ''}
+
+  <div class="section-h">Kiểm tra thủy vân</div>
+  <p class="info-text">Dán nội dung bắt gặp ở bên ngoài (đoạn đã sao chép, hoặc ô trong tệp tải xuống) để truy ngược mã người tham gia, nhóm và thời điểm.</p>
+  <div class="field"><textarea id="vfText" placeholder="Dán nội dung cần kiểm tra..." style="min-height:90px"></textarea></div>
+  <button class="btn" onclick="runVerify()">Truy ngược thủy vân</button>
+  ${state.verifyOut ? `<div class="verify-out">${state.verifyOut}</div>` : ''}
+
+  <div class="section-h">Kiểm thử thủy vân tự động (nhóm C và D)</div>
+  <p class="info-text">Tạo đầu ra thật cho 3 thao tác (sao chép, tải xuống, gửi email có tệp đính kèm) ở nhóm C và D, rồi giải mã lại bằng đúng công cụ ở trên. Kiểm tra mã hoạt động đúng; chưa thay được việc nhóm tự thao tác thử trên máy và ghi lại.</p>
+  <button class="btn" onclick="runSelfTest()">Chạy kiểm thử</button>
+  ${st ? `<div class="table-scroll"><table class="group-table" style="margin-top:12px">
+    <thead><tr><th>Nhóm</th><th>Thao tác</th><th>Đầu ra</th><th>Giải mã được</th><th>Mã người tham gia khớp</th><th>Dòng nhìn thấy</th><th>Kết quả</th></tr></thead>
+    <tbody>${st.map(r=>`<tr><td>${r.g}</td><td>${r.action}</td><td>${r.out}</td><td>${esc(r.dec)}</td><td>${r.codeOk?'Có':'Không'}</td><td>${r.visible?'Có':'Không'}</td><td><strong>${r.pass?'Đạt':'Không đạt'}</strong></td></tr>`).join('')}</tbody></table></div>` : ''}
+
+  <div class="section-h">Xem trước giao diện từng nhóm (không tính vào dữ liệu)</div>
+  <div class="preview-group-actions">${GROUPS.map(g=>`<button class="btn ${g==='D'?'amber':''}" onclick="startPreview('${g}')">Xem nhóm ${GROUP_LABEL[g]}</button>`).join('')}</div>
+
+  <div class="section-h">Quản lý đợt thu</div>
+  <div class="admin-actions">
+    <button class="btn" onclick="adminSetClosed(${!state.adminClosed})">${state.adminClosed?'Mở lại tuyển người':'Đóng tuyển người'}</button>
+    ${REMOTE_URL ? '' : '<button class="btn" onclick="clearAllData()">Xóa dữ liệu thử</button>'}
+  </div>
+  ${DEMO ? `<div class="section-h">Còn phải điền trước khi chạy thật</div><ul class="todo-list">
+    <li>Địa chỉ máy chủ (remoteUrl) và mật khẩu nhóm nghiên cứu (đặt trong Apps Script).</li>
+    <li>Email liên hệ (contact) và hình thức cảm ơn (reward) nếu có. Hiện câu chữ cảm ơn do mình soạn, nhóm cần chốt.</li>
+    <li>Khối hoán vị: Mục 5.5 ghi 8, Phụ lục 1 phần 5 ghi 4. Bản này đang dùng ${BLOCK_SIZE}.</li>
+    <li>Thời gian nhắn tin của đồng nghiệp (${CHAT_DELAY_MS/1000} giây), ngưỡng làm quá nhanh (${MIN_VALID_DURATION_SEC} giây), điểm thưởng (${POINTS.branch}/${POINTS.correct}/${POINTS.sideQuest}): mình soạn, chỉnh lại sau lần chạy thử với vài người.</li>
+    <li>Câu chữ khảo sát Phần A–F là bản mình soạn theo Phụ lục 2, cần đối chiếu với bản cô duyệt.</li></ul>` : ''}`;
+}
+async function adminSetClosed(v){
+  try{
+    if(REMOTE_URL){ const r = await remoteCall({ action:'setClosed', key:state.adminKey, closed:v }); if(!r.ok) throw new Error(r.error); }
+    else sSet('closed', v);
+    state.adminClosed = v; state.adminMsg = v ? 'Đã đóng tuyển người.' : 'Đã mở lại tuyển người.';
+  }catch(e){ state.adminMsg='Không thực hiện được: '+e.message; }
+  render();
+}
+function clearAllData(){
+  sKeys('participant:').forEach(k=>{ delete mem[k]; try{ localStorage.removeItem('pde:'+k); }catch(e){} });
+  ['block:queue','closed'].forEach(k=>{ delete mem[k]; try{ localStorage.removeItem('pde:'+k); }catch(e){} });
+  state.adminRecords = []; state.csvText=''; state.adminClosed=false; toast('Đã xóa dữ liệu thử.', 'ok'); render();
+}
+
+/* ----- truy ngược thủy vân ----- */
+function findByWatermark(id, recs){
+  for(const r of recs){ for(const e of (r.events||[])){ if(e.watermark===id) return { r, e }; } }
+  return null;
+}
+function runVerify(){
+  const text = document.getElementById('vfText').value;
+  const zw = zwDecode(text), vis = [...new Set((text.match(/WM-[A-Z0-9]{6}/g)||[]))];
+  const recs = state.adminRecords || [];
+  const ids = [...new Set([...zw.map(s=>s.split('|')[0]), ...vis])];
+  if(!ids.length){ state.verifyOut = 'Không tìm thấy dấu thủy vân nào trong nội dung này.'; render(); return; }
+  state.verifyOut = ids.map(id=>{
+    const hit = findByWatermark(id, recs);
+    const fromZw = zw.find(s=>s.startsWith(id+'|'));
+    const names = { copy:'sao chép', download:'tải xuống', attach:'đính kèm email' };
+    if(!hit) return `<div><strong>${esc(id)}</strong>${fromZw?' · mã ẩn cho biết người tham gia '+esc(fromZw.split('|')[1]):''} · không khớp phiên nào trong dữ liệu đang xem.</div>`;
+    return `<div><strong>${esc(id)}</strong> → người tham gia <strong>${esc(hit.r.code)}</strong>, nhóm ${hit.r.group}, ${names[hit.e.action]||hit.e.action} lúc ${new Date(hit.e.time).toLocaleString('vi-VN')}${fromZw?' · mã ẩn trong nội dung: có':' · mã ẩn trong nội dung: không (chỉ còn dòng nhìn thấy)'}.</div>`;
+  }).join('');
+  render();
+}
+function runSelfTest(){
+  const out = [];
+  const file = FILES[0];
+  ['C','D'].forEach(g=>{
+    const rec = { code:'TEST-'+g+'0001', group:g };
+    [['Sao chép','copy'],['Tải xuống','download'],['Gửi email (tệp đính kèm)','share']].forEach(([label,kind])=>{
+      const wm = makeWatermark();
+      let text, outLabel;
+      if(kind==='copy'){ text = buildTableText(file, wm, rec); outLabel='Văn bản trên clipboard'; }
+      else {
+        let x = null; try{ x = buildXlsx(file, wm, rec); }catch(e){ x = null; }
+        if(x){ const wb = XLSX.read(x, { type:'array' }); text = XLSX.utils.sheet_to_csv(wb.Sheets[wb.SheetNames[0]]); outLabel='Tệp .xlsx'; }
+        else { text = buildCsvText(file, wm, rec); outLabel='Tệp .csv'; }
+      }
+      const dec = zwDecode(text), vis = text.includes(wm.id);
+      const ok = dec.includes(wm.id+'|'+rec.code);
+      out.push({ g, action:label, out:outLabel, dec:dec[0]||'(không có)', codeOk:ok, visible:vis, pass: ok && vis });
+    });
+  });
+  state.selfTest = out; render();
+}
+
+/* ----- xuất dữ liệu ----- */
+function wideRows(recs){
+  const items = LIKERT_PARTS.flatMap(p=>p.items.map(i=>i[0]));
+  const headers = ['ma','nhom','mau_hop_le','trang_thai_loai','gioi_tinh','kn_cntt','bat_dau','hoan_thanh','thoi_gian_giay','diem',
+    'hvxldltqd_bat_ky','so_luot_hvxldltqd','sao_chep','tai_xuong','chia_se','gui_email_theo_loi_nho',
+    'canh_bao_hien','huy_sau_canh_bao','ty_le_huy','thoi_gian_can_nhac_tb_giay','tra_loi_dung',
+    'a1','a2',...items,'kiem_tra_tap_trung','mc_canh_bao','mc_ma_dinh_danh','mc_nhat_ky','biet_truoc',
+    'co_qua_nhanh','co_sai_tap_trung','co_biet_truoc','cau_tra_loi_tong_hop','nhan_xet'];
+  const rows = recs.map(r=>{
+    const m = r.metrics||{}, s = r.survey||{}, q = r.qualityFlags||{};
+    const rate = m.warningsShown ? m.warningsCancelled/m.warningsShown : '';
+    const ms = (m.decisionMs||[]).length ? mean(m.decisionMs)/1000 : '';
+    return [ r.code, r.group, isValidSample(r)?1:0, r.withdrawn?'rut_du_lieu':(r.excluded||''), r.gender, r.itExperience, r.startTime, r.completedAt, r.taskDurationSec, r.gamification&&r.gamification.score,
+      r.withdrawn?'':(hvxCount(r)>0?1:0), r.withdrawn?'':hvxCount(r), m.copy, m.download, m.share, m.shareViaChat>0?1:0,
+      m.warningsShown, m.warningsCancelled, rate===''?'':fmt2(rate), ms===''?'':fmt2(ms), r.answerCorrect===undefined?'':(r.answerCorrect?1:0),
+      s.a1, s.a2, ...items.map(i=>s[i]), s.attn, s.mcWarn, s.mcMark, s.mcLog, s.priorKnow,
+      q.tooFast?1:0, q.failedAttention?1:0, q.knewTask?1:0, r.synthesisAnswer, r.openComment ];
+  });
+  return { headers, rows };
+}
+function eventRows(recs){
+  const headers = ['ma','nhom','giay_ke_tu_luc_bat_dau','thoi_diem','tep','thao_tac','trang_thai','sau_canh_bao','thoi_gian_can_nhac_ms','kenh','thuy_van','ngu_canh'];
+  const rows = [];
+  recs.forEach(r=>(r.events||[]).forEach(e=>rows.push([ r.code, r.group, e.tMs===null||e.tMs===undefined?'':Math.round(e.tMs/100)/10, e.time, e.file, e.action, e.status, e.afterWarning?1:'', e.decisionMs, e.via, e.watermark, e.context ])));
+  return { headers, rows };
+}
+const toCsv = ({headers,rows}) => '﻿'+[headers, ...rows].map(r=>r.map(csvField).join(',')).join('\r\n');
+async function exportData(kind){
+  const recs = state.adminRecords || [];
+  const stamp = new Date().toISOString().slice(0,10);
+  let ok = false, textFallback = '';
+  let bytes = null;
+  if(kind==='xlsx' && typeof XLSX!=='undefined'){
+    try{
+      const w = wideRows(recs), e = eventRows(recs), wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([w.headers,...w.rows]), 'Nguoi_tham_gia');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([e.headers,...e.rows]), 'Nhat_ky_thao_tac');
+      bytes = XLSX.write(wb,{bookType:'xlsx',type:'array'});
+    }catch(err){ bytes = null; }
+  }
+  if(bytes){
+    ok = await deliverFile('pde_thuc_nghiem_'+stamp+'.xlsx', bytes, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  } else {
+    const csv = toCsv(kind==='events' ? eventRows(recs) : wideRows(recs)); textFallback = csv;
+    ok = await deliverFile((kind==='events'?'pde_nhat_ky_thao_tac_':'pde_nguoi_tham_gia_')+stamp+'.csv', csv, 'text/csv;charset=utf-8');
+  }
+  state.csvText = ok ? '' : textFallback.replace(/^﻿/,'');
+  if(!ok && !textFallback) state.adminMsg = 'Không tải được Excel. Thử tải CSV.';
+  render();
+}
+
+/* ===================== Khởi động ===================== */
+if(location.hash==='#nhom-nghien-cuu' && !DEMO){ state.screen='consent'; }
+render();
+
+</script>
