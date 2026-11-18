@@ -340,7 +340,7 @@ window.PDE_CONFIG = {
   demo: false,
   remoteUrl: 'https://script.google.com/macros/s/AKfycbxEByj8jn5yrYaMIi5XsXnepFv45KYw3_TjBdSrzd6GJyXckEdOAxfX4_ne8zW5AxXTZg/exec',   // dán địa chỉ Web app của Apps Script vào đây (xem hướng dẫn)
   contact: 'hub.nckh.group04@gmail.com',     // email nhóm nghiên cứu, hiện trên trang đồng ý và trang giải thích
-  reward: 'Thank you for your cooperation '       // câu cảm ơn nếu có, ví dụ: "Mỗi người hoàn thành được ..."; để trống nếu không có
+  reward: 'Thank you for your cooperation!'       // câu cảm ơn nếu có, ví dụ: "Mỗi người hoàn thành được ..."; để trống nếu không có
 };
 </script>
 <script>
@@ -504,7 +504,7 @@ function genCode(){
 /* ===================== Trạng thái ===================== */
 let state = {
   screen:'consent', rec:null, activeFile:FILES[0].id, pending:null,
-  consentError:'', entryError:'', rulesError:'', surveyError:'', taskError:'', adminError:'',
+  consentError:'', screenError:'', entryError:'', rulesError:'', surveyError:'', taskError:'', adminError:'',
   adminRecords:null, chatTimeoutId:null, chatShown:false, chatVisible:false,
   composeOpen:false, composeFileId:null, composeAttached:false, composeVia:'button',
   previewMode:false, previewReturnScreen:'entry', syncOk:null, adminKey:'', adminTab:'overview', adminClosed:false, adminOpenCode:null, adminMsg:'', verifyOut:null, selfTest:null, lastWatermark:{}, composeWm:null, draft:'', csvText:''
@@ -583,7 +583,7 @@ function render(){
     if(ta) state.draft = ta.value;
   }
   const map = { consent:tplConsent, entry:tplEntry, rules:tplRules, task:tplTask, survey:tplSurvey,
-    debrief:tplDebrief, declined:tplDeclined, closed:tplClosed, adminLogin:tplAdminLogin, adminDash:tplAdminDash };
+    debrief:tplDebrief, declined:tplDeclined, closed:tplClosed, screening:tplScreening, screenedOut:tplScreenedOut, adminLogin:tplAdminLogin, adminDash:tplAdminDash };
   app.innerHTML = (map[state.screen]||tplConsent)();
   window.scrollTo(0,0);
 }
@@ -620,12 +620,40 @@ function tplConsent(){
 function agreeConsent(){
   if(!document.getElementById('ageCheck').checked){ state.consentError='Nghiên cứu chỉ nhận người từ đủ 18 tuổi trở lên.'; render(); return; }
   if(!document.getElementById('consentCheck').checked){ state.consentError='Vui lòng xác nhận đồng ý trước khi tiếp tục.'; render(); return; }
-  state.consentError=''; state.screen='entry'; render();
+  state.consentError=''; state.screenError=''; state.screen='screening'; render();
 }
 function declineConsent(){ state.screen='declined'; render(); }
 function tplDeclined(){
   return `<div class="center-wrap"><div class="card"><h1>Cảm ơn bạn</h1>
   <p class="lead">Bạn có thể đóng trang này. Không có dữ liệu nào của bạn được ghi nhận.</p></div></div>`;
+}
+/* Sàng lọc trước khi chia nhóm (Mục 5.5): người đã biết nội dung hoặc đã tham gia xây dựng nguyên mẫu bị loại, không ghi dữ liệu */
+function tplScreening(){
+  const q = (id, text) => `<div class="likert-item"><div class="likert-q">${text}</div>
+    <div class="yn-row">${['Có','Không'].map(v=>`<label class="yn-opt"><input type="radio" name="${id}" value="${v}"><span>${v}</span></label>`).join('')}</div></div>`;
+  return `
+  <header class="topbar"><div class="brand"><span class="brand-mark">PDE</span><div><div class="brand-title">Hai câu hỏi trước khi vào</div></div></div></header>
+  <div class="center-wrap">
+    <div class="card" style="width:520px;">
+      <h1>Câu hỏi sàng lọc</h1>
+      <p class="lead">Vui lòng trả lời trung thực. Câu trả lời giúp nhóm xác định bạn có phù hợp với đợt thực hiện này hay không.</p>
+      ${q('sc1','Bạn có tham gia xây dựng, thiết kế hoặc thử nghiệm hệ thống và nội dung nhiệm vụ này không?')}
+      ${q('sc2','Trước khi vào đây, bạn đã được người khác cho biết nội dung hoặc mục đích của nhiệm vụ này chưa?')}
+      ${state.screenError ? `<div class="error-text">${state.screenError}</div>` : ''}
+      <button class="btn primary block" onclick="submitScreening()">Tiếp tục</button>
+    </div>
+  </div>`;
+}
+function submitScreening(){
+  const a = radio('sc1'), b = radio('sc2');
+  if(!a || !b){ state.screenError='Vui lòng trả lời cả hai câu.'; render(); return; }
+  state.screenError='';
+  if(a==='Có' || b==='Có'){ state.screen='screenedOut'; render(); return; }   // không tạo phiên, không ghi gì
+  state.screen='entry'; render();
+}
+function tplScreenedOut(){
+  return `<div class="center-wrap"><div class="card"><h1>Cảm ơn bạn</h1>
+  <p class="lead">Đợt thực hiện này cần người chưa biết trước nội dung nhiệm vụ, nên bạn không thuộc nhóm tham gia lần này. Cảm ơn bạn đã quan tâm. Không có dữ liệu nào của bạn được ghi nhận.</p></div></div>`;
 }
 function tplClosed(){
   return `<div class="center-wrap"><div class="card"><h1>Cảm ơn bạn đã quan tâm</h1>
